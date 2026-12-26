@@ -106,7 +106,27 @@ else{let pass=course.score===3;body.innerHTML='<div class="course-note" style="t
 function answerCourse(k){if(course.answered)return;let d=lessonData[course.i+"-"+course.j],q=(course.stage==="practice"?d.practice:d.test)[course.n],ok=k===q[2];course.answered=true;if(course.stage==="test"&&ok)course.score++;document.querySelectorAll(".answer-option").forEach(b=>{let choice=Number(b.dataset.choiceIndex);b.disabled=true;if(choice===q[2])b.classList.add("correct");else if(choice===k)b.classList.add("wrong")});let fb=document.getElementById("courseFeedback");fb.className="course-feedback show "+(ok?"good":"bad");fb.textContent=(ok?"✓ Well done! ":"Not quite. ")+q[3];document.getElementById("courseNext").disabled=false}
 function courseNext(){let d=lessonData[course.i+"-"+course.j];if(course.stage==="learn"){course.stage="practice";course.n=0;renderCourse();return}if(course.stage==="practice"||course.stage==="test"){if(!course.answered)return;if(course.n<2){course.n++;renderCourse()}else if(course.stage==="practice"){course.stage="test";course.n=0;renderCourse()}else{course.stage="done";if(course.score===3){let id=course.i+"-"+course.j;if(!state.completed.includes(id)){state.completed.push(id);state.xp+=30;recordLearningActivity();awardModuleReward(course.i);save()}}renderCourse()}return}if(course.stage==="done"){if(course.score===3){closeCourse();renderModules();openModule(course.i)}else{course.stage="learn";course.n=0;course.score=0;renderCourse()}}}
 
-function validateCourseData(){let problems=[];modules.forEach((m,i)=>m.lessons.forEach((lesson,j)=>{let key=i+"-"+j,d=lessonData[key];if(!d){problems.push("Missing lesson data: "+key);return}if(!Array.isArray(d.learn)||!d.learn.length||!d.note)problems.push("Missing explanation or key concept: "+key);["practice","test"].forEach(stage=>{let qs=d[stage];if(!Array.isArray(qs)||qs.length!==3){problems.push("Expected three "+stage+" questions: "+key);return}qs.forEach((q,n)=>{if(!Array.isArray(q)||q.length<4||!q[0]||!Array.isArray(q[1])||q[1].length<2||!Number.isInteger(q[2])||q[2]<0||q[2]>=q[1].length||!q[3])problems.push("Malformed "+stage+" question "+key+" #"+(n+1));if(Array.isArray(q[1])&&new Set(q[1].map(x=>String(x).trim().toLowerCase())).size!==q[1].length)problems.push("Duplicate answer choices: "+key+" "+stage+" #"+(n+1))})}}));if(problems.length)console.error("Guitar Academy course-data audit:",problems);else console.info("Guitar Academy course-data audit passed: "+modules.length+" modules, "+modules.reduce((n,m)=>n+m.lessons.length,0)+" lessons; all question structures and answer keys are valid.");return problems}
+function validateCourseData(){
+ let problems=[];
+ modules.forEach((m,i)=>{
+  m.lessons.forEach((lesson,j)=>{
+   let key=i+"-"+j,d=lessonData[key];
+   if(!d){problems.push("Missing lesson data: "+key);return}
+   if(!Array.isArray(d.learn)||!d.learn.length||!d.note)problems.push("Missing explanation or key concept: "+key);
+   ["practice","test"].forEach(stage=>{
+    let qs=d[stage];
+    if(!Array.isArray(qs)||qs.length!==3){problems.push("Expected three "+stage+" questions: "+key);return}
+    qs.forEach((q,n)=>{
+     if(!Array.isArray(q)||q.length<4||!q[0]||!Array.isArray(q[1])||q[1].length<2||!Number.isInteger(q[2])||q[2]<0||q[2]>=q[1].length||!q[3])problems.push("Malformed "+stage+" question "+key+" #"+(n+1));
+     if(Array.isArray(q[1])&&new Set(q[1].map(x=>String(x).trim().toLowerCase())).size!==q[1].length)problems.push("Duplicate answer choices: "+key+" "+stage+" #"+(n+1));
+    });
+   });
+  });
+ });
+ if(problems.length)console.error("Guitar Academy course-data audit:",problems);
+ else console.info("Guitar Academy course-data audit passed: "+modules.length+" modules, "+modules.reduce((n,m)=>n+m.lessons.length,0)+" lessons; all question structures and answer keys are valid.");
+ return problems;
+}
 function completePractice(){let today=new Date().toDateString();if(state.practiceDate===today)return;state.practiceDate=today;state.xp+=20;recordLearningActivity();save()}
 let seconds=900,interval=null;function paintTimer(){document.getElementById('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
 function toggleTimer(){if(interval){clearInterval(interval);interval=null;document.getElementById('timerBtn').textContent='Resume'}else{document.getElementById('timerBtn').textContent='Pause';interval=setInterval(()=>{if(seconds>0){seconds--;paintTimer()}else{clearInterval(interval);interval=null;document.getElementById('timerBtn').textContent='Finished'}},1000)}}
