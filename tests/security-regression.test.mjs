@@ -15,6 +15,7 @@ const migrations = {
   avatar: readFileSync(new URL("../supabase/migrations/20261231151605_secure_avatar_storage_and_upload_permissions.sql", import.meta.url), "utf8"),
   idempotency: readFileSync(new URL("../supabase/migrations/20261231151827_make_progress_rewards_idempotent_across_resets.sql", import.meta.url), "utf8"),
   serialization: readFileSync(new URL("../supabase/migrations/20261231152326_serialize_reward_and_progress_mutations.sql", import.meta.url), "utf8"),
+  cosmetics: readFileSync(new URL("../supabase/migrations/20261231152645_enforce_purchased_profile_cosmetics.sql", import.meta.url), "utf8"),
 };
 
 test("all inline JavaScript parses", () => {
@@ -71,6 +72,7 @@ test("signed-in progress and purchases use server RPCs, not direct table writes"
 test("server-controlled wallet fields override local progress after sync", () => {
   assert.match(html, /function applyTrustedProgressFields/);
   assert.match(html, /"xp","spendableXP","purchasedRewards","moduleRewards","completed"/);
+  assert.match(html, /"activeTheme","equippedTitle"/);
   assert.match(migrations.wallet, /v_safe := p_state - array/);
   assert.match(migrations.wallet, /revoke all privileges on table public\.user_progress/);
   assert.match(migrations.wallet, /grant select on table public\.user_progress to authenticated/);
@@ -134,6 +136,13 @@ test("browser policy restricts external sources and referrer leakage", () => {
   assert.match(html, /strict-origin-when-cross-origin/);
 });
 
+test("equipped themes and titles must exist in the server-owned purchase ledger", () => {
+  assert.match(migrations.cosmetics, /activeTheme/);
+  assert.match(migrations.cosmetics, /equippedTitle/);
+  assert.match(migrations.cosmetics, /theme-platinum/);
+  assert.match(migrations.cosmetics, /title-legend/);
+});
+
 test("wallet, reward claims and resets serialize concurrent mutations", () => {
   assert.match(migrations.serialization, /academy_wallets where user_id=v_user for update/);
   assert.match(migrations.serialization, /private\.check_academy_test_answer/);
@@ -155,5 +164,5 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 39/);
+  assert.match(html, /Testing build · Version 40/);
 });
