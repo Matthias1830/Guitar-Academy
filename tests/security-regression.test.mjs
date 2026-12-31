@@ -112,6 +112,11 @@ test("avatar Edge Function validates authentication, size, MIME and file signatu
   assert.match(avatar, /5 \* 1024 \* 1024/);
   assert.match(avatar, /identifyImage\(bytes\)/);
   assert.match(avatar, /detected !== file\.type/);
+  assert.match(avatar, /stripImageMetadata\(bytes, detected\)/);
+  assert.match(avatar, /stripJpegMetadata/);
+  assert.match(avatar, /stripPngMetadata/);
+  assert.match(avatar, /stripWebpMetadata/);
+  assert.match(avatar, /stripGifComments/);
   assert.match(avatar, /p_limit: 10, p_window_seconds: 3600/);
   assert.match(avatar, /contentLength/);
   assert.match(avatar, /oldProfile\?\.avatar_path/);
