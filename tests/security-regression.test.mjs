@@ -20,6 +20,7 @@ const migrations = {
   lessonBounds: readFileSync(new URL("../supabase/migrations/20261231152930_reject_out_of_range_lesson_rewards.sql", import.meta.url), "utf8"),
   mfa: readFileSync(new URL("../supabase/migrations/20261231153232_enforce_mfa_for_verified_accounts.sql", import.meta.url), "utf8"),
   progressPolicies: readFileSync(new URL("../supabase/migrations/20261231153555_remove_direct_progress_write_policies.sql", import.meta.url), "utf8"),
+  privateFunctions: readFileSync(new URL("../supabase/migrations/20261231153952_least_privilege_private_function_execution.sql", import.meta.url), "utf8"),
 };
 
 test("all inline JavaScript parses", () => {
@@ -90,6 +91,12 @@ test("purchase and lesson rewards are server-side and idempotent across resets",
   assert.match(migrations.idempotency, /lesson:/);
   assert.match(migrations.idempotency, /module:/);
   assert.match(migrations.idempotency, /Keep the one-time reward ledger so reset cannot reissue rewards/);
+});
+
+test("private database functions use least-privilege execution grants", () => {
+  assert.match(migrations.privateFunctions, /revoke execute on all functions in schema private from public, anon, authenticated/);
+  assert.match(migrations.privateFunctions, /grant execute on function private\.save_academy_progress\(jsonb\) to authenticated/);
+  assert.match(migrations.privateFunctions, /revoke execute on functions from public, anon, authenticated/);
 });
 
 test("cloud progress is read-only through the public Data API", () => {
