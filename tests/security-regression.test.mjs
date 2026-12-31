@@ -41,6 +41,12 @@ test("HTML escaping blocks stored markup and script payloads", () => {
   assert.equal(esc('" onmouseover="alert(1)'), "&quot; onmouseover=&quot;alert(1)");
 });
 
+test("chord lab escapes all values before inserting dynamic HTML", () => {
+  assert.match(html, /innerHTML="<strong>"\+esc\(root\)\+esc\(suffix\)/);
+  assert.match(html, /esc\(notes\.join\(" · "\)\)/);
+  assert.match(html, /esc\(f\[f\.length-1\]\)/);
+});
+
 test("saved song URLs reject script and non-HTTPS schemes", () => {
   const line = html.split("\n").find((value) => value.startsWith("function safeHttpsUrl(value)"));
   assert.ok(line, "safeHttpsUrl helper must exist");
@@ -274,5 +280,5 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 46/);
+  assert.match(html, /Testing build · Version 47/);
 });
