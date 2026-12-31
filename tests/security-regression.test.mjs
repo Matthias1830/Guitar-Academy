@@ -4,13 +4,31 @@ import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const spotify = readFileSync(new URL("../supabase/functions/spotify-catalogue/index.ts", import.meta.url), "utf8");
+const avatar = readFileSync(new URL("../supabase/functions/upload-avatar/index.ts", import.meta.url), "utf8");
+const supabaseConfig = readFileSync(new URL("../supabase/config.toml", import.meta.url), "utf8");
+const migrations = {
+  grants: readFileSync(new URL("../supabase/migrations/20261231145541_tighten_public_schema_privileges.sql", import.meta.url), "utf8"),
+  wallet: readFileSync(new URL("../supabase/migrations/20261231150800_server_authoritative_progress_and_rewards.sql", import.meta.url), "utf8"),
+  profile: readFileSync(new URL("../supabase/migrations/20261231151407_tighten_private_access_and_profile_validation.sql", import.meta.url), "utf8"),
+  rate: readFileSync(new URL("../supabase/migrations/20261231151454_add_edge_function_rate_limiting.sql", import.meta.url), "utf8"),
+  avatar: readFileSync(new URL("../supabase/migrations/20261231151605_secure_avatar_storage_and_upload_permissions.sql", import.meta.url), "utf8"),
+  idempotency: readFileSync(new URL("../supabase/migrations/20261231151827_make_progress_rewards_idempotent_across_resets.sql", import.meta.url), "utf8"),
+};
 
 test("all inline JavaScript parses", () => {
   const blocks = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
-    .map((match) => match[1])
-    .filter((source) => source.trim());
-  assert.ok(blocks.length > 0, "expected inline application scripts");
+    .map((match) => match[1]).filter((source) => source.trim());
+  assert.ok(blocks.length >= 2, "expected application scripts");
   blocks.forEach((source, index) => new Script(source, { filename: "inline-" + (index + 1) + ".js" }));
+});
+
+test("HTML escaping blocks stored markup and script payloads", () => {
+  const line = html.split("\n").find((value) => value.startsWith("function esc(v)"));
+  assert.ok(line, "HTML escaping helper must exist");
+  const esc = new Function(line + "; return esc;")();
+  assert.equal(esc('<img src=x onerror=alert(1)>'), "&lt;img src=x onerror=alert(1)&gt;");
+  assert.equal(esc('" onmouseover="alert(1)'), "&quot; onmouseover=&quot;alert(1)");
 });
 
 test("saved song URLs reject script and non-HTTPS schemes", () => {
@@ -24,7 +42,7 @@ test("saved song URLs reject script and non-HTTPS schemes", () => {
   assert.equal(safeHttpsUrl("https://example.com/image.png"), "https://example.com/image.png");
 });
 
-test("song rendering constrains status, URLs and song action identifiers", () => {
+test("song rendering escapes fields, allowlists status and delegates actions", () => {
   assert.match(html, /\['learning','play','mastered'\]\.includes\(s\.status\)/);
   assert.match(html, /cover=safeHttpsUrl\(s\.cover\)/);
   assert.match(html, /songUrl=safeHttpsUrl\(s\.link\)/);
@@ -32,15 +50,92 @@ test("song rendering constrains status, URLs and song action identifiers", () =>
   assert.match(html, /data-song-id=/);
   assert.match(html, /data-song-action/);
   assert.doesNotMatch(html, /onclick="(?:editSong|deleteSong)\(/);
+  assert.match(html, /esc\(s\.name\)/);
+  assert.match(html, /esc\(s\.notes\)/);
 });
 
 test("external song links open without opener access", () => {
   assert.match(html, /rel="noopener noreferrer nofollow"/);
 });
 
-test("Supabase SDK is pinned to the current v2 release", () => {
-  assert.match(html, /@supabase\/supabase-js@2\.121\.0/);
-  assert.doesNotMatch(html, /@supabase\/supabase-js@2\.57\.4/);
+test("signed-in progress and purchases use server RPCs, not direct table writes", () => {
+  assert.match(html, /rpc\("save_academy_progress"/);
+  assert.match(html, /rpc\("load_academy_progress"/);
+  assert.match(html, /rpc\("check_academy_test_answer"/);
+  assert.match(html, /rpc\("buy_academy_reward"/);
+  assert.match(html, /rpc\("claim_academy_reward"/);
+  assert.doesNotMatch(html, /\.from\(["']user_progress["']\)\.upsert/);
+});
+
+test("server-controlled wallet fields override local progress after sync", () => {
+  assert.match(html, /function applyTrustedProgressFields/);
+  assert.match(html, /"xp","spendableXP","purchasedRewards","moduleRewards","completed"/);
+  assert.match(migrations.wallet, /v_safe := p_state - array/);
+  assert.match(migrations.wallet, /revoke all privileges on table public\.user_progress/);
+  assert.match(migrations.wallet, /grant select on table public\.user_progress to authenticated/);
+});
+
+test("purchase and lesson rewards are server-side and idempotent across resets", () => {
+  assert.match(migrations.wallet, /create table if not exists private\.academy_wallets/);
+  assert.match(migrations.wallet, /create table if not exists private\.academy_lesson_completions/);
+  assert.match(migrations.wallet, /create table if not exists private\.academy_reward_events/);
+  assert.match(migrations.wallet, /when 'title-legend' then 3500/);
+  assert.match(migrations.idempotency, /lesson:/);
+  assert.match(migrations.idempotency, /module:/);
+  assert.doesNotMatch(migrations.idempotency, /delete from private\.academy_reward_events where user_id=v_user/i);
+});
+
+test("API roles cannot truncate protected application tables", () => {
+  assert.match(migrations.grants, /revoke all privileges on table public\.profiles, public\.user_progress/);
+  assert.match(migrations.grants, /grant select, update on table public\.profiles to authenticated/);
+  assert.doesNotMatch(migrations.grants, /grant[^;]*truncate/i);
+});
+
+test("avatar storage is private and direct client uploads are removed", () => {
+  assert.match(migrations.avatar, /set public=false/);
+  assert.match(migrations.avatar, /drop policy if exists .*upload their own avatar/i);
+  assert.match(migrations.avatar, /drop policy if exists .*update their own avatar/i);
+  assert.match(html, /functions\/v1\/upload-avatar/);
+  assert.match(html, /createSignedUrl\(data\.avatar_path,3600\)/);
+  assert.doesNotMatch(html, /\.storage\.from\(["']avatars["']\)\.upload\(/);
+});
+
+test("avatar Edge Function validates authentication, size, MIME and file signature", () => {
+  assert.match(supabaseConfig, /\[functions\.upload-avatar\]\s+verify_jwt = true/);
+  assert.match(avatar, /auth\.getUser\(token\)/);
+  assert.match(avatar, /5 \* 1024 \* 1024/);
+  assert.match(avatar, /identifyImage\(bytes\)/);
+  assert.match(avatar, /detected !== file\.type/);
+  assert.match(avatar, /p_limit: 10, p_window_seconds: 3600/);
+  assert.doesNotMatch(avatar, /file\.name/);
+});
+
+test("Spotify catalogue endpoint validates inputs and rate-limits public requests", () => {
+  assert.match(supabaseConfig, /\[functions\.spotify-catalogue\]\s+verify_jwt = false/);
+  assert.match(spotify, /p_limit: 30, p_window_seconds: 60/);
+  assert.match(spotify, /q\.length > 120/);
+  assert.match(spotify, /new URLSearchParams/);
+  assert.match(spotify, /limit: "8"/);
+  assert.match(spotify, /AbortController/);
+  assert.doesNotMatch(spotify, /Access-Control-Allow-Origin": "\*"/);
+});
+
+test("browser policy restricts external sources and referrer leakage", () => {
+  assert.match(html, /Content-Security-Policy/);
+  assert.match(html, /default-src 'self'/);
+  assert.match(html, /object-src 'none'/);
+  assert.match(html, /base-uri 'self'/);
+  assert.match(html, /form-action 'self'/);
+  assert.match(html, /upgrade-insecure-requests/);
+  assert.match(html, /strict-origin-when-cross-origin/);
+});
+
+test("profile data has server-side size and path constraints", () => {
+  assert.match(migrations.profile, /profiles_display_name_length/);
+  assert.match(migrations.profile, /profiles_bio_length/);
+  assert.match(migrations.profile, /profiles_favourite_genres_count/);
+  assert.match(migrations.profile, /profiles_avatar_path_owner/);
+  assert.match(migrations.profile, /revoke update\(avatar_path\)/);
 });
 
 test("frontend contains no Supabase service-role or secret API key", () => {
@@ -49,5 +144,5 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 35/);
+  assert.match(html, /Testing build · Version 39/);
 });
