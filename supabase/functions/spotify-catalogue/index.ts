@@ -28,8 +28,9 @@ async function fetchWithTimeout(input: string, init: RequestInit = {}, timeoutMs
   finally { clearTimeout(timer); }
 }
 async function rateAllowed(req: Request) {
-  const ip = req.headers.get("cf-connecting-ip") ||
-    req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  // Only trust the edge proxy's client-IP header. X-Forwarded-For can be
+  // supplied or prepended by callers and must not be used as a rate-limit identity.
+  const ip = req.headers.get("cf-connecting-ip") || "unknown";
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("spotify:" + ip));
   const key = Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
   const { data, error } = await admin.rpc("consume_api_rate_limit", {
