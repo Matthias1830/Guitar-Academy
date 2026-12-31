@@ -262,6 +262,12 @@ test("profile data has server-side size and path constraints", () => {
   assert.match(migrations.avatar, /revoke update\(avatar_path\)/);
 });
 
+test("daily-goal dates use the same UTC day as server reward ledgers", () => {
+  assert.match(html, /function serverDateKey\(\)\{return new Date\(\)\.toISOString\(\)\.slice\(0,10\)\}/);
+  assert.match(html, /function qualifyDailyGoal\(reason\)\{const today=serverDateKey\(\)/);
+  assert.match(html, /goalDone=state\.dailyGoalDate===serverDateKey\(\)/);
+});
+
 test("account recovery uses generic responses and a stronger new-password policy", () => {
   assert.match(html, /resetPasswordForEmail/);
   assert.match(html, /updateUser\(\{password\}\)/);
@@ -288,5 +294,5 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 48/);
+  assert.match(html, /Testing build · Version 49/);
 });
