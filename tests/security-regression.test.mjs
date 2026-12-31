@@ -161,6 +161,7 @@ test("enrolled MFA accounts are enforced at database and storage boundaries", ()
   assert.match(html, /auth\.mfa\.verify/);
   assert.match(html, /auth\.mfa\.enroll/);
   assert.match(html, /auth\.mfa\.unenroll/);
+  assert.match(html, /if\(factor\)\{/);
 });
 
 test("unverified focus-session reward route is not exposed", () => {
@@ -202,5 +203,5 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 42/);
+  assert.match(html, /Testing build · Version 43/);
 });
