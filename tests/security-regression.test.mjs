@@ -19,6 +19,7 @@ const migrations = {
   focus: readFileSync(new URL("../supabase/migrations/20261231152800_remove_unverified_focus_reward_route.sql", import.meta.url), "utf8"),
   lessonBounds: readFileSync(new URL("../supabase/migrations/20261231152930_reject_out_of_range_lesson_rewards.sql", import.meta.url), "utf8"),
   mfa: readFileSync(new URL("../supabase/migrations/20261231153232_enforce_mfa_for_verified_accounts.sql", import.meta.url), "utf8"),
+  progressPolicies: readFileSync(new URL("../supabase/migrations/20261231153555_remove_direct_progress_write_policies.sql", import.meta.url), "utf8"),
 };
 
 test("all inline JavaScript parses", () => {
@@ -89,6 +90,12 @@ test("purchase and lesson rewards are server-side and idempotent across resets",
   assert.match(migrations.idempotency, /lesson:/);
   assert.match(migrations.idempotency, /module:/);
   assert.match(migrations.idempotency, /Keep the one-time reward ledger so reset cannot reissue rewards/);
+});
+
+test("cloud progress is read-only through the public Data API", () => {
+  assert.match(migrations.progressPolicies, /drop policy if exists .*create their own progress/i);
+  assert.match(migrations.progressPolicies, /drop policy if exists .*update their own progress/i);
+  assert.doesNotMatch(html, /\.from\(["']user_progress["']\)\.(?:insert|upsert|update|delete)/);
 });
 
 test("API roles cannot truncate protected application tables", () => {
