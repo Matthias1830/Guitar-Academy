@@ -179,6 +179,15 @@ function stripGifComments(bytes: Uint8Array): Uint8Array {
   return bytes;
 }
 
+function isSafeOwnedAvatarPath(path: unknown, userId: string): path is string {
+  if (typeof path !== "string" || path.length > 256) return false;
+  const prefix = userId + "/";
+  if (!path.startsWith(prefix)) return false;
+  const filename = path.slice(prefix.length);
+  return /^[A-Za-z0-9][A-Za-z0-9._-]{0,180}\.(?:jpg|jpeg|png|webp|gif)$/i.test(filename)
+    && !filename.includes("..");
+}
+
 function getImageDimensions(bytes: Uint8Array, mime: string): { width: number; height: number } | null {
   const decoder = new TextDecoder();
   if (mime === "image/png" && bytes.length >= 24 && decoder.decode(bytes.slice(12, 16)) === "IHDR") {
@@ -325,7 +334,7 @@ Deno.serve(async (req: Request) => {
       await admin.storage.from("avatars").remove([path]);
       return respond({ error: "The image was uploaded but the profile could not be updated." }, 502);
     }
-    if (oldProfile?.avatar_path && oldProfile.avatar_path !== path) {
+    if (oldProfile?.avatar_path !== path && isSafeOwnedAvatarPath(oldProfile?.avatar_path, user.id)) {
       await admin.storage.from("avatars").remove([oldProfile.avatar_path]);
     }
     return respond({ path });
