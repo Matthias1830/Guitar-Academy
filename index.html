@@ -33,7 +33,7 @@ h1{font-size:clamp(34px,5vw,56px);line-height:1.02;letter-spacing:-.045em;margin
 <body><div class="app">
 <header><div class="brand"><div class="brand-icon">♫</div><div>GUITAR ACADEMY<small>Understand music. Play with confidence. <span id="equippedTitle"></span></small></div></div><div class="header-right"><button type="button" class="header-profile" id="headerProfile" onclick="showView('account')" aria-label="Open your account" style="display:none"><img id="headerProfileAvatar" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23293222'/%3E%3Ctext x='32' y='43' font-size='28' text-anchor='middle' fill='%23b7ef72'%3E♫%3C/text%3E%3C/svg%3E"><span id="headerProfileName">Player</span></button><div class="pill">🔥 <strong id="streak">0</strong> day streak</div><div class="pill">✦ <strong id="xp">0</strong> XP</div><div class="pill">Level <strong id="headerLevel">1</strong></div></div></header>
 <nav><button type="button" class="active" data-view="home">⌂ Home</button><button type="button" data-view="path">▦ Learning path</button><button type="button" data-view="songs">♫ My Songs</button><button type="button" data-view="account">◉ Account</button><button type="button" data-view="shop">✦ Reward Shop</button><button type="button" data-view="tools">⚙ Practice tools</button></nav>
-<section id="home" class="view active"><div class="hero"><div class="panel"><div class="eyebrow">Your personal guitar programme</div><h1>Understand the music.<br><span>Play with confidence.</span></h1><p class="hero-copy">Build the skills to play, hear, understand and create music. Learn the foundations, connect theory to real songs, and develop your own musical voice at your own pace.</p><div class="actions"><button class="primary" onclick="continueLearning()">Continue learning →</button><button class="secondary" onclick="showView('songs')">♫ My song library</button><button class="secondary" onclick="retakePlacement()">Change starting level</button></div></div><div class="panel stats"><div class="stat"><b id="weeksDone">0/24</b><span>Modules completed</span></div><div class="stat"><b id="progressPct">0%</b><span>Academy progress</span></div><div class="stat"><b id="lessonsDone">0</b><span>Lessons completed</span></div><div class="stat"><b>1</b><span>Guitar level</span></div></div></div><div class="build-notice" role="status" aria-live="polite"><span class="build-dot" aria-hidden="true"></span><div><strong>Testing build · Version 32</strong><p>This is a new test version. The version number will change with each update, so you can tell when a fresh build has reached the site.</p></div><span class="build-tag">TEST BUILD</span></div>
+<section id="home" class="view active"><div class="hero"><div class="panel"><div class="eyebrow">Your personal guitar programme</div><h1>Understand the music.<br><span>Play with confidence.</span></h1><p class="hero-copy">Build the skills to play, hear, understand and create music. Learn the foundations, connect theory to real songs, and develop your own musical voice at your own pace.</p><div class="actions"><button class="primary" onclick="continueLearning()">Continue learning →</button><button class="secondary" onclick="showView('songs')">♫ My song library</button><button class="secondary" onclick="retakePlacement()">Change starting level</button></div></div><div class="panel stats"><div class="stat"><b id="weeksDone">0/24</b><span>Modules completed</span></div><div class="stat"><b id="progressPct">0%</b><span>Academy progress</span></div><div class="stat"><b id="lessonsDone">0</b><span>Lessons completed</span></div><div class="stat"><b>1</b><span>Guitar level</span></div></div></div><div class="build-notice" role="status" aria-live="polite"><span class="build-dot" aria-hidden="true"></span><div><strong>Testing build · Version 33</strong><p>This is a new test version. The version number will change with each update, so you can tell when a fresh build has reached the site.</p></div><span class="build-tag">TEST BUILD</span></div>
 <div class="panel xp-panel"><div class="xp-top"><div><div class="eyebrow">Your guitarist rank</div><h2><span id="levelName">Rookie</span> · Level <span id="levelNumber">1</span></h2><p id="xpToNext">Earn XP to reach your next level.</p></div><div class="xp-total"><strong id="xpTotal">0</strong><span>total XP</span></div></div><div class="xp-track"><span id="xpFill"></span></div><div class="xp-foot"><span id="xpProgress">0 / 100 XP</span><span id="nextReward">Next milestone: 100 XP</span></div><div class="section-head" style="margin:22px 0 10px"><div><h3>Milestone rewards</h3><p>Keep learning to unlock these titles.</p></div></div><div class="milestones" id="xpMilestones"></div><div class="section-head" style="margin:18px 0 8px"><div><h3>Skill achievements</h3><p>Earn these by mastering whole areas of the course.</p></div></div><div id="achievementList" class="achievement-list"></div><p class="tiny" id="practicalDailyXP">Practical guitar exercises earn up to 30 bonus XP each day.</p></div><div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="secondary" onclick="resetLearningProgress()">↻ Reset lessons</button><button class="secondary" onclick="resetStreakAndXP()">↻ Reset streak &amp; XP</button></div>
  <div class="grid" id="homeModules"></div>
 <div class="section-head"><div><h2>Today's practice</h2><p>Make your first notes count</p></div></div><div class="practice"><div class="panel"><div class="eyebrow">⚡ Daily focus</div><h2>A small session makes a difference</h2><p>Tune up, play the A minor pentatonic scale slowly, then make a tiny melody using just five notes.</p><div class="timer" id="timer">15:00</div><div class="actions"><button class="primary" id="timerBtn" onclick="toggleTimer()">Start</button><button class="secondary" onclick="resetTimer()">↺ Reset</button></div></div><div class="panel"><div class="eyebrow">Daily goal · automatic</div><h2 id="dailyGoalTitle">Build a little momentum</h2><p id="dailyGoalText">Earn 20 XP automatically once per day by meeting any one of these criteria:</p><ul class="daily-goal-criteria"><li>Finish the 15-minute focus timer.</li><li>Master a lesson with a perfect 3/3 result.</li><li>Score at least 8/10 in an ear-training round.</li><li>Complete two different practical exercises.</li></ul><div class="daily-goal-status" id="dailyGoalStatus" aria-live="polite">Not yet achieved today · progress is tracked automatically.</div></div></div>
@@ -772,4 +772,54 @@ function stopToolClick(){if(toolClickTimer){clearInterval(toolClickTimer);toolCl
 
 async function startTuner(){if(tunerActive)return;stopTuner();const session=tunerSession;let stream=null,ctx=null;try{if(!navigator.mediaDevices?.getUserMedia)throw Error("Microphone access requires HTTPS and a supported browser.");stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(session!==tunerSession||!document.getElementById("tools")?.classList.contains("active")){stream.getTracks().forEach(t=>t.stop());return}ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")await ctx.resume();if(session!==tunerSession){stream.getTracks().forEach(t=>t.stop());ctx.close().catch(()=>{});return}tunerStream=stream;tunerContext=ctx;tunerActive=true;const source=ctx.createMediaStreamSource(stream),analyser=ctx.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=0;source.connect(analyser);const data=new Float32Array(analyser.fftSize);tunerSamples=[];tunerLastUpdate=0;document.getElementById("tunerMessage").textContent="Listening… pluck one open string and let it ring.";document.getElementById("tunerStart").textContent="Tuner running";function frame(now){if(!tunerActive||!tunerContext)return;if(now-tunerLastUpdate>90){tunerLastUpdate=now;analyser.getFloatTimeDomainData(data);let energy=0;for(let i=0;i<data.length;i++)energy+=data[i]*data[i];const rms=Math.sqrt(energy/data.length);if(rms>.006){const detected=yinPitch(data,ctx.sampleRate);if(detected.hz>0&&detected.clarity>=.78){tunerSamples.push(detected.hz);if(tunerSamples.length>5)tunerSamples.shift();if(tunerSamples.length>=3){const sorted=tunerSamples.slice().sort((a,b)=>a-b),hz=sorted[Math.floor(sorted.length/2)],midi=Math.round(69+12*Math.log2(hz/tunerA4)),expected=tunerA4*Math.pow(2,(midi-69)/12),cents=1200*Math.log2(hz/expected),note=noteFromHz(hz,tunerA4);document.getElementById("tunerNote").textContent=note;document.getElementById("tunerHz").textContent=hz.toFixed(1)+" Hz";document.getElementById("tunerCents").textContent=(cents>0?"+":"")+cents.toFixed(1)+" cents";document.getElementById("tunerNeedle").style.left=(Math.max(-50,Math.min(50,cents))+50)+"%";document.getElementById("tunerMessage").textContent=Math.abs(cents)<=5?"✓ In tune":Math.abs(cents)<=15?(cents<0?"A little flat — tighten slightly.":"A little sharp — loosen slightly."):(cents<0?"Flat — tighten the string gradually.":"Sharp — loosen the string gradually.");}}}else{tunerSamples=[];document.getElementById("tunerMessage").textContent="Listening… play one string clearly.";}}tunerFrame=requestAnimationFrame(frame)}tunerFrame=requestAnimationFrame(frame)}catch(e){if(stream)stream.getTracks().forEach(t=>t.stop());if(ctx)ctx.close().catch(()=>{});tunerActive=false;document.getElementById("tunerMessage").textContent="Could not start microphone: "+e.message;document.getElementById("tunerStart").textContent="Start tuner"}}
 function stopTuner(){tunerSession++;tunerActive=false;if(tunerFrame)cancelAnimationFrame(tunerFrame);tunerFrame=0;if(tunerStream){tunerStream.getTracks().forEach(t=>t.stop());tunerStream=null}if(tunerContext){const ctx=tunerContext;tunerContext=null;ctx.close().catch(()=>{})}tunerSamples=[];const b=document.getElementById("tunerStart");if(b)b.textContent="Start tuner";const m=document.getElementById("tunerMessage");if(m&&document.getElementById("tools")?.classList.contains("active"))m.textContent="Tuner stopped. Start it again whenever you need it."}
+</script>
+<script>
+/* Version 33: recover account startup if an earlier page initialisation step stops execution. */
+(function(){
+ const status=document.getElementById("accountStatus");
+ if(!status)return;
+ let startupErrorShown=false;
+ window.addEventListener("error",function(event){
+  if(startupErrorShown)return;
+  startupErrorShown=true;
+  status.textContent="A page script stopped before account startup: "+(event.message||"JavaScript error")+". Please report this message.";
+  status.classList.add("error");
+ });
+ window.addEventListener("unhandledrejection",function(event){
+  if(startupErrorShown)return;
+  startupErrorShown=true;
+  const reason=event.reason;
+  status.textContent="Account startup encountered an unhandled error: "+(reason?.message||String(reason||"Unknown error"))+".";
+  status.classList.add("error");
+ });
+ setTimeout(function(){
+  if(!/Checking your saved login/i.test(status.textContent))return;
+  if(typeof initialiseAcademyAccounts==="function"){
+   try{
+    if(typeof academyInitPromise==="undefined"||!academyInitPromise){
+     status.textContent="Starting the account service…";
+     academyInitPromise=initialiseAcademyAccounts();
+    }else{
+     status.textContent="Account startup is still running. Waiting for the authentication service…";
+    }
+    Promise.resolve(academyInitPromise).catch(function(error){
+     status.textContent="Account startup failed: "+(error?.message||String(error));
+     status.classList.add("error");
+    });
+    setTimeout(function(){
+     if(/Starting the account service|still running|Loading the account service|Supabase loaded/i.test(status.textContent)){
+      status.textContent="Account startup is stuck. The page has not completed its Supabase initialisation. Please send us this exact message.";
+      status.classList.add("error");
+     }
+    },15000);
+   }catch(error){
+    status.textContent="Could not start the account service: "+(error?.message||String(error));
+    status.classList.add("error");
+   }
+  }else{
+   status.textContent="The Academy script did not finish loading, so the account service could not start. Please report this message.";
+   status.classList.add("error");
+  }
+ },1200);
+})();
 </script></body></html>
