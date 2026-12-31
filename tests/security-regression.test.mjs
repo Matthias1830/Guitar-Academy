@@ -16,6 +16,7 @@ const migrations = {
   idempotency: readFileSync(new URL("../supabase/migrations/20261231151827_make_progress_rewards_idempotent_across_resets.sql", import.meta.url), "utf8"),
   serialization: readFileSync(new URL("../supabase/migrations/20261231152326_serialize_reward_and_progress_mutations.sql", import.meta.url), "utf8"),
   cosmetics: readFileSync(new URL("../supabase/migrations/20261231152645_enforce_purchased_profile_cosmetics.sql", import.meta.url), "utf8"),
+  focus: readFileSync(new URL("../supabase/migrations/20261231152800_remove_unverified_focus_reward_route.sql", import.meta.url), "utf8"),
 };
 
 test("all inline JavaScript parses", () => {
@@ -134,6 +135,11 @@ test("browser policy restricts external sources and referrer leakage", () => {
   assert.match(html, /form-action 'self'/);
   assert.match(html, /upgrade-insecure-requests/);
   assert.match(html, /strict-origin-when-cross-origin/);
+});
+
+test("unverified focus-session reward route is not exposed", () => {
+  assert.match(migrations.focus, /focus_session/);
+  assert.match(migrations.focus, /Could not remove unused focus-session reward route/);
 });
 
 test("equipped themes and titles must exist in the server-owned purchase ledger", () => {
