@@ -19,6 +19,34 @@ function respond(body: unknown, status = 200) {
     status, headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
   });
 }
+
+async function readBodyWithinLimit(req: Request, maxBytes: number): Promise<Uint8Array> {
+  if (!req.body) throw new Error("Missing request body.");
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("Request body exceeds the upload limit.");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const output = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    output.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return output;
+}
 function identifyImage(bytes: Uint8Array): string | null {
   if (bytes.length >= 8 && bytes[0]===0x89 && bytes[1]===0x50 && bytes[2]===0x4e && bytes[3]===0x47 &&
       bytes[4]===0x0d && bytes[5]===0x0a && bytes[6]===0x1a && bytes[7]===0x0a) return "image/png";
@@ -267,7 +295,9 @@ Deno.serve(async (req: Request) => {
     if (!contentType.toLowerCase().startsWith("multipart/form-data;")) return respond({ error: "Use a multipart image upload." }, 415);
     if (contentLength && (!/^\d+$/.test(contentLength) || Number(contentLength) > 5 * 1024 * 1024 + 65536))
       return respond({ error: "Images must be smaller than 5 MB." }, 413);
-    const form = await req.formData();
+    const boundedBody = await readBodyWithinLimit(req, 5 * 1024 * 1024 + 65536);
+    const boundedRequest = new Request(req.url, { method: "POST", headers: req.headers, body: boundedBody });
+    const form = await boundedRequest.formData();
     const file = form.get("avatar");
     if (!(file instanceof File)) return respond({ error: "Choose an image to upload." }, 400);
     if (file.size < 1 || file.size > 5 * 1024 * 1024) return respond({ error: "Images must be smaller than 5 MB." }, 413);
