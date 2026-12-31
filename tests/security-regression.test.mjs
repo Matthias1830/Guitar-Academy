@@ -232,6 +232,12 @@ test("signup responses do not disclose whether an email address exists", () => {
   assert.match(html, /user_already_exists/);
 });
 
+test("current source files contain no common high-risk credential formats", () => {
+  const sources = html + "\n" + spotify + "\n" + avatar;
+  assert.doesNotMatch(sources, /sk_live_[A-Za-z0-9]+|ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|sb_secret_[A-Za-z0-9_-]+|-----BEGIN PRIVATE KEY-----|AKIA[0-9A-Z]{16}/);
+  assert.doesNotMatch(html, /SPOTIFY_CLIENT_SECRET\s*[:=]\s*["'][^"']+/);
+});
+
 test("frontend contains no Supabase service-role or secret API key", () => {
   assert.doesNotMatch(html, /service_role/i);
   assert.doesNotMatch(html, /sb_secret_[A-Za-z0-9_-]+/);
