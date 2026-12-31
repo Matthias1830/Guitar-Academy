@@ -180,11 +180,24 @@ Deno.serve(async (req: Request) => {
     const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
     if (!token || !ANON_KEY || !SERVICE_ROLE_KEY) return respond({ error: "Authentication required." }, 401);
     const authClient = createClient(SUPABASE_URL, ANON_KEY, {
+      global: { headers: { Authorization: "Bearer " + token } },
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
     const { data: userData, error: authError } = await authClient.auth.getUser(token);
     const user = userData?.user;
     if (authError || !user) return respond({ error: "Your session is invalid or expired." }, 401);
+    const { data: mfaRequired, error: mfaError } = await authClient.rpc("user_mfa_required");
+    if (mfaError) return respond({ error: "Could not verify account security requirements." }, 503);
+    if (mfaRequired) {
+      try {
+        const payloadPart = token.split(".")[1];
+        const normalized = payloadPart.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(payloadPart.length / 4) * 4, "=");
+        const claims = JSON.parse(atob(normalized));
+        if (claims.aal !== "aal2") return respond({ error: "Complete two-factor verification before uploading an avatar." }, 403);
+      } catch {
+        return respond({ error: "Could not verify the session assurance level." }, 401);
+      }
+    }
     if (!(await rateAllowed(user.id))) return respond({ error: "Upload limit reached. Try again later." }, 429);
     const contentType = req.headers.get("content-type") || "";
     const contentLength = req.headers.get("content-length");
