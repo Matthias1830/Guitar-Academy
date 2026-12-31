@@ -14,6 +14,7 @@ const migrations = {
   rate: readFileSync(new URL("../supabase/migrations/20261231151454_add_edge_function_rate_limiting.sql", import.meta.url), "utf8"),
   avatar: readFileSync(new URL("../supabase/migrations/20261231151605_secure_avatar_storage_and_upload_permissions.sql", import.meta.url), "utf8"),
   idempotency: readFileSync(new URL("../supabase/migrations/20261231151827_make_progress_rewards_idempotent_across_resets.sql", import.meta.url), "utf8"),
+  serialization: readFileSync(new URL("../supabase/migrations/20261231152326_serialize_reward_and_progress_mutations.sql", import.meta.url), "utf8"),
 };
 
 test("all inline JavaScript parses", () => {
@@ -108,6 +109,8 @@ test("avatar Edge Function validates authentication, size, MIME and file signatu
   assert.match(avatar, /identifyImage\(bytes\)/);
   assert.match(avatar, /detected !== file\.type/);
   assert.match(avatar, /p_limit: 10, p_window_seconds: 3600/);
+  assert.match(avatar, /contentLength/);
+  assert.match(avatar, /oldProfile\?\.avatar_path/);
   assert.doesNotMatch(avatar, /file\.name/);
 });
 
@@ -129,6 +132,13 @@ test("browser policy restricts external sources and referrer leakage", () => {
   assert.match(html, /form-action 'self'/);
   assert.match(html, /upgrade-insecure-requests/);
   assert.match(html, /strict-origin-when-cross-origin/);
+});
+
+test("wallet, reward claims and resets serialize concurrent mutations", () => {
+  assert.match(migrations.serialization, /academy_wallets where user_id=v_user for update/);
+  assert.match(migrations.serialization, /private\.check_academy_test_answer/);
+  assert.match(migrations.serialization, /private\.claim_academy_reward/);
+  assert.match(migrations.serialization, /private\.reset_academy_stats/);
 });
 
 test("profile data has server-side size and path constraints", () => {
