@@ -161,6 +161,8 @@ test("Spotify catalogue endpoint validates inputs and rate-limits public request
   assert.match(spotify, /limit: "8"/);
   assert.match(spotify, /AbortController/);
   assert.doesNotMatch(spotify, /Access-Control-Allow-Origin": "\*"/);
+  assert.match(spotify, /cf-connecting-ip/);
+  assert.doesNotMatch(spotify, /x-forwarded-for/);
 });
 
 test("browser policy restricts external sources and referrer leakage", () => {
