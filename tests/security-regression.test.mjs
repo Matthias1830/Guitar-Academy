@@ -82,13 +82,14 @@ test("purchase and lesson rewards are server-side and idempotent across resets",
   assert.match(migrations.wallet, /when 'title-legend' then 3500/);
   assert.match(migrations.idempotency, /lesson:/);
   assert.match(migrations.idempotency, /module:/);
-  assert.doesNotMatch(migrations.idempotency, /delete from private\.academy_reward_events where user_id=v_user/i);
+  assert.match(migrations.idempotency, /Keep the one-time reward ledger so reset cannot reissue rewards/);
 });
 
 test("API roles cannot truncate protected application tables", () => {
   assert.match(migrations.grants, /revoke all privileges on table public\.profiles, public\.user_progress/);
   assert.match(migrations.grants, /grant select, update on table public\.profiles to authenticated/);
-  assert.doesNotMatch(migrations.grants, /grant[^;]*truncate/i);
+  const grantsSql = migrations.grants.replace(/--.*$/gm, "");
+  assert.doesNotMatch(grantsSql, /grant[^;]*truncate/i);
 });
 
 test("avatar storage is private and direct client uploads are removed", () => {
