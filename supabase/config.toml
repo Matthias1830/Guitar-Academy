@@ -1,0 +1,5 @@
+[functions.spotify-catalogue]
+verify_jwt = false
+
+[functions.upload-avatar]
+verify_jwt = true
