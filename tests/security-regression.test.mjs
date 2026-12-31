@@ -17,6 +17,7 @@ const migrations = {
   serialization: readFileSync(new URL("../supabase/migrations/20261231152326_serialize_reward_and_progress_mutations.sql", import.meta.url), "utf8"),
   cosmetics: readFileSync(new URL("../supabase/migrations/20261231152645_enforce_purchased_profile_cosmetics.sql", import.meta.url), "utf8"),
   focus: readFileSync(new URL("../supabase/migrations/20261231152800_remove_unverified_focus_reward_route.sql", import.meta.url), "utf8"),
+  lessonBounds: readFileSync(new URL("../supabase/migrations/20261231152930_reject_out_of_range_lesson_rewards.sql", import.meta.url), "utf8"),
 };
 
 test("all inline JavaScript parses", () => {
@@ -135,6 +136,11 @@ test("browser policy restricts external sources and referrer leakage", () => {
   assert.match(html, /form-action 'self'/);
   assert.match(html, /upgrade-insecure-requests/);
   assert.match(html, /strict-origin-when-cross-origin/);
+});
+
+test("lesson reward RPC rejects nonexistent lesson indices", () => {
+  assert.match(migrations.lessonBounds, /p_lesson_index<lesson_count/);
+  assert.match(migrations.lessonBounds, /delete from private\.academy_test_questions/);
 });
 
 test("unverified focus-session reward route is not exposed", () => {
