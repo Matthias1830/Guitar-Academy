@@ -21,6 +21,7 @@ const migrations = {
   mfa: readFileSync(new URL("../supabase/migrations/20261231153232_enforce_mfa_for_verified_accounts.sql", import.meta.url), "utf8"),
   progressPolicies: readFileSync(new URL("../supabase/migrations/20261231153555_remove_direct_progress_write_policies.sql", import.meta.url), "utf8"),
   privateFunctions: readFileSync(new URL("../supabase/migrations/20261231153952_least_privilege_private_function_execution.sql", import.meta.url), "utf8"),
+  rpcRateLimits: readFileSync(new URL("../supabase/migrations/20261231154150_rate_limit_authenticated_application_rpcs.sql", import.meta.url), "utf8"),
 };
 
 test("all inline JavaScript parses", () => {
@@ -91,6 +92,15 @@ test("purchase and lesson rewards are server-side and idempotent across resets",
   assert.match(migrations.idempotency, /lesson:/);
   assert.match(migrations.idempotency, /module:/);
   assert.match(migrations.idempotency, /Keep the one-time reward ledger so reset cannot reissue rewards/);
+});
+
+test("authenticated application RPCs have per-user server-side rate limits", () => {
+  assert.match(migrations.rpcRateLimits, /private\.consume_user_rate_limit/);
+  assert.match(migrations.rpcRateLimits, /extensions\.digest/);
+  assert.match(migrations.rpcRateLimits, /auth\.uid\(\) is distinct from p_user_id/);
+  assert.match(migrations.rpcRateLimits, /current_user <> ''postgres''/);
+  assert.match(migrations.rpcRateLimits, /v_action:='test';v_limit:=120/);
+  assert.match(migrations.rpcRateLimits, /v_action:='purchase';v_limit:=10/);
 });
 
 test("private database functions use least-privilege execution grants", () => {
