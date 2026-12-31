@@ -23,6 +23,7 @@ const migrations = {
   privateFunctions: readFileSync(new URL("../supabase/migrations/20261231153952_least_privilege_private_function_execution.sql", import.meta.url), "utf8"),
   rpcRateLimits: readFileSync(new URL("../supabase/migrations/20261231154150_rate_limit_authenticated_application_rpcs.sql", import.meta.url), "utf8"),
   verifiedRewards: readFileSync(new URL("../supabase/migrations/20261231155038_verify_ear_training_and_focus_rewards_server_side.sql", import.meta.url), "utf8"),
+  privateSessionPolicies: readFileSync(new URL("../supabase/migrations/20261231155349_explicitly_deny_client_access_to_private_session_tables.sql", import.meta.url), "utf8"),
 };
 
 test("all inline JavaScript parses", () => {
@@ -102,6 +103,13 @@ test("authenticated application RPCs have per-user server-side rate limits", () 
   assert.match(migrations.rpcRateLimits, /current_user <> ''postgres''/);
   assert.match(migrations.rpcRateLimits, /v_action:='test';v_limit:=120/);
   assert.match(migrations.rpcRateLimits, /v_action:='purchase';v_limit:=10/);
+});
+
+test("private challenge and focus-session tables explicitly deny client access", () => {
+  assert.match(migrations.privateSessionPolicies, /academy_ear_training_challenges/);
+  assert.match(migrations.privateSessionPolicies, /academy_focus_sessions/);
+  assert.match(migrations.privateSessionPolicies, /as restrictive for all to anon,authenticated/);
+  assert.match(migrations.privateSessionPolicies, /using \(false\) with check \(false\)/);
 });
 
 test("ear-training and focus rewards require server-created, one-time challenges", () => {
