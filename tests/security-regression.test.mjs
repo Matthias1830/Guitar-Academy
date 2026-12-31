@@ -59,6 +59,11 @@ test("saved song URLs reject script and non-HTTPS schemes", () => {
   assert.equal(safeHttpsUrl("https://example.com/image.png"), "https://example.com/image.png");
 });
 
+test("Spotify artwork URLs are HTTPS-validated before HTML insertion", () => {
+  assert.match(html, /let art=safeHttpsUrl\(t\.album\?\.images/);
+  assert.match(html, /esc\(art\)/);
+});
+
 test("song rendering escapes fields, allowlists status and delegates actions", () => {
   assert.match(html, /\['learning','play','mastered'\]\.includes\(s\.status\)/);
   assert.match(html, /cover=safeHttpsUrl\(s\.cover\)/);
@@ -294,5 +299,5 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 50/);
+  assert.match(html, /Testing build · Version 51/);
 });
