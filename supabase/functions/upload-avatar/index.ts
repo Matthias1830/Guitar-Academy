@@ -59,6 +59,11 @@ Deno.serve(async (req: Request) => {
     const user = userData?.user;
     if (authError || !user) return respond({ error: "Your session is invalid or expired." }, 401);
     if (!(await rateAllowed(user.id))) return respond({ error: "Upload limit reached. Try again later." }, 429);
+    const contentType = req.headers.get("content-type") || "";
+    const contentLength = req.headers.get("content-length");
+    if (!contentType.toLowerCase().startsWith("multipart/form-data;")) return respond({ error: "Use a multipart image upload." }, 415);
+    if (contentLength && (!/^\d+$/.test(contentLength) || Number(contentLength) > 5 * 1024 * 1024 + 65536))
+      return respond({ error: "Images must be smaller than 5 MB." }, 413);
     const form = await req.formData();
     const file = form.get("avatar");
     if (!(file instanceof File)) return respond({ error: "Choose an image to upload." }, 400);
@@ -73,6 +78,7 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
+    const { data: oldProfile } = await admin.from("profiles").select("avatar_path").eq("id", user.id).maybeSingle();
     const { error: uploadError } = await admin.storage.from("avatars").upload(path, bytes, {
       contentType: detected, cacheControl: "3600", upsert: false,
     });
@@ -81,6 +87,9 @@ Deno.serve(async (req: Request) => {
     if (profileError) {
       await admin.storage.from("avatars").remove([path]);
       return respond({ error: "The image was uploaded but the profile could not be updated." }, 502);
+    }
+    if (oldProfile?.avatar_path && oldProfile.avatar_path !== path) {
+      await admin.storage.from("avatars").remove([oldProfile.avatar_path]);
     }
     return respond({ path });
   } catch {
