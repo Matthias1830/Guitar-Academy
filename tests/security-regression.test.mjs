@@ -174,6 +174,17 @@ test("avatar storage is private and direct client uploads are removed", () => {
   assert.doesNotMatch(html, /\.storage\.from\(["']avatars["']\)\.upload\(/);
 });
 
+test("avatar cleanup cannot delete another user's or a traversed storage path", () => {
+  const match = avatar.match(/function isSafeOwnedAvatarPath\(path: unknown, userId: string\): path is string \{[\s\S]*?\n\}/);
+  assert.ok(match, "owned avatar path validator must exist");
+  const validator = new Function(match[0].replace(/: unknown|: string|: path is string/g, "") + "; return isSafeOwnedAvatarPath;")();
+  assert.equal(validator("user-123/123456.jpg", "user-123"), true);
+  assert.equal(validator("other-user/123456.jpg", "user-123"), false);
+  assert.equal(validator("user-123/../other-user/123456.jpg", "user-123"), false);
+  assert.equal(validator("user-123\\\\other-user.jpg", "user-123"), false);
+  assert.equal(validator("https://example.com/avatar.jpg", "user-123"), false);
+});
+
 test("avatar Edge Function validates authentication, size, MIME and file signature", () => {
   assert.match(supabaseConfig, /\[functions\.upload-avatar\]\s+verify_jwt = true/);
   assert.match(avatar, /auth\.getUser\(token\)/);
