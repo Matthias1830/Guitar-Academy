@@ -31,6 +31,133 @@ function identifyImage(bytes: Uint8Array): string | null {
       new TextDecoder().decode(bytes.slice(8,12))==="WEBP") return "image/webp";
   return null;
 }
+
+function joinBytes(parts: Uint8Array[]): Uint8Array {
+  const size = parts.reduce((sum, part) => sum + part.length, 0);
+  const output = new Uint8Array(size);
+  let offset = 0;
+  for (const part of parts) { output.set(part, offset); offset += part.length; }
+  return output;
+}
+function stripJpegMetadata(bytes: Uint8Array): Uint8Array {
+  const parts: Uint8Array[] = [bytes.slice(0, 2)];
+  let offset = 2;
+  while (offset < bytes.length) {
+    if (bytes[offset] !== 0xff) return bytes;
+    const markerStart = offset;
+    while (offset < bytes.length && bytes[offset] === 0xff) offset++;
+    if (offset >= bytes.length) return bytes;
+    const marker = bytes[offset++];
+    if (marker === 0xda || marker === 0xd9) {
+      parts.push(bytes.slice(markerStart));
+      return joinBytes(parts);
+    }
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+      parts.push(bytes.slice(markerStart, offset));
+      continue;
+    }
+    if (offset + 2 > bytes.length) return bytes;
+    const length = (bytes[offset] << 8) | bytes[offset + 1];
+    if (length < 2 || offset + length > bytes.length) return bytes;
+    const end = offset + length;
+    if (marker !== 0xe1 && marker !== 0xed && marker !== 0xfe) parts.push(bytes.slice(markerStart, end));
+    offset = end;
+  }
+  return bytes;
+}
+function stripPngMetadata(bytes: Uint8Array): Uint8Array {
+  const parts: Uint8Array[] = [bytes.slice(0, 8)];
+  const decoder = new TextDecoder();
+  let offset = 8;
+  let foundEnd = false;
+  while (offset + 12 <= bytes.length) {
+    const length = new DataView(bytes.buffer, bytes.byteOffset + offset, 4).getUint32(0, false);
+    const end = offset + 12 + length;
+    if (end > bytes.length) return bytes;
+    const type = decoder.decode(bytes.slice(offset + 4, offset + 8));
+    if (!["eXIf", "tEXt", "zTXt", "iTXt", "tIME"].includes(type)) parts.push(bytes.slice(offset, end));
+    offset = end;
+    if (type === "IEND") { foundEnd = true; break; }
+  }
+  if (!foundEnd) return bytes;
+  if (offset < bytes.length) parts.push(bytes.slice(offset));
+  return joinBytes(parts);
+}
+function stripWebpMetadata(bytes: Uint8Array): Uint8Array {
+  const decoder = new TextDecoder();
+  const parts: Uint8Array[] = [bytes.slice(0, 12)];
+  let offset = 12;
+  while (offset + 8 <= bytes.length) {
+    const type = decoder.decode(bytes.slice(offset, offset + 4));
+    const length = new DataView(bytes.buffer, bytes.byteOffset + offset + 4, 4).getUint32(0, true);
+    const end = offset + 8 + length + (length & 1);
+    if (end > bytes.length) return bytes;
+    if (type !== "EXIF" && type !== "XMP ") {
+      const chunk = bytes.slice(offset, end);
+      if (type === "VP8X" && length >= 10) chunk[8] &= ~0x0c;
+      parts.push(chunk);
+    }
+    offset = end;
+  }
+  if (offset !== bytes.length) return bytes;
+  const output = joinBytes(parts);
+  new DataView(output.buffer, output.byteOffset + 4, 4).setUint32(0, output.length - 8, true);
+  return output;
+}
+function consumeGifSubBlocks(bytes: Uint8Array, start: number): number {
+  let offset = start;
+  while (offset < bytes.length) {
+    const size = bytes[offset++];
+    if (size === 0) return offset;
+    offset += size;
+    if (offset > bytes.length) return -1;
+  }
+  return -1;
+}
+function stripGifComments(bytes: Uint8Array): Uint8Array {
+  let offset = 13;
+  const packed = bytes[10];
+  if (packed & 0x80) offset += 3 * (1 << ((packed & 0x07) + 1));
+  if (offset > bytes.length) return bytes;
+  const parts: Uint8Array[] = [bytes.slice(0, offset)];
+  while (offset < bytes.length) {
+    const start = offset;
+    const marker = bytes[offset++];
+    if (marker === 0x3b) { parts.push(bytes.slice(start)); return joinBytes(parts); }
+    if (marker === 0x21) {
+      if (offset >= bytes.length) return bytes;
+      const label = bytes[offset++];
+      const end = consumeGifSubBlocks(bytes, offset);
+      if (end < 0) return bytes;
+      if (label !== 0xfe) parts.push(bytes.slice(start, end));
+      offset = end;
+      continue;
+    }
+    if (marker === 0x2c) {
+      if (offset + 9 > bytes.length) return bytes;
+      const imagePacked = bytes[offset + 8];
+      offset += 9;
+      if (imagePacked & 0x80) offset += 3 * (1 << ((imagePacked & 0x07) + 1));
+      if (offset >= bytes.length) return bytes;
+      offset++;
+      const end = consumeGifSubBlocks(bytes, offset);
+      if (end < 0) return bytes;
+      parts.push(bytes.slice(start, end));
+      offset = end;
+      continue;
+    }
+    return bytes;
+  }
+  return bytes;
+}
+function stripImageMetadata(bytes: Uint8Array, mime: string): Uint8Array {
+  if (mime === "image/jpeg") return stripJpegMetadata(bytes);
+  if (mime === "image/png") return stripPngMetadata(bytes);
+  if (mime === "image/webp") return stripWebpMetadata(bytes);
+  if (mime === "image/gif") return stripGifComments(bytes);
+  return bytes;
+}
+
 async function rateAllowed(userId: string) {
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("avatar:" + userId));
   const key = Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -73,13 +200,14 @@ Deno.serve(async (req: Request) => {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const detected = identifyImage(bytes);
     if (!detected || detected !== file.type) return respond({ error: "The file contents do not match the selected image type." }, 415);
+    const safeImageBytes = stripImageMetadata(bytes, detected);
     const extension = ({ "image/jpeg":"jpg", "image/png":"png", "image/webp":"webp", "image/gif":"gif" } as Record<string,string>)[detected];
     const path = user.id + "/" + Date.now() + "." + extension;
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
     const { data: oldProfile } = await admin.from("profiles").select("avatar_path").eq("id", user.id).maybeSingle();
-    const { error: uploadError } = await admin.storage.from("avatars").upload(path, bytes, {
+    const { error: uploadError } = await admin.storage.from("avatars").upload(path, safeImageBytes, {
       contentType: detected, cacheControl: "3600", upsert: false,
     });
     if (uploadError) return respond({ error: "The image could not be stored. Please try again." }, 502);
