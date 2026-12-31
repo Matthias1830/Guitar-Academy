@@ -18,6 +18,7 @@ const migrations = {
   cosmetics: readFileSync(new URL("../supabase/migrations/20261231152645_enforce_purchased_profile_cosmetics.sql", import.meta.url), "utf8"),
   focus: readFileSync(new URL("../supabase/migrations/20261231152800_remove_unverified_focus_reward_route.sql", import.meta.url), "utf8"),
   lessonBounds: readFileSync(new URL("../supabase/migrations/20261231152930_reject_out_of_range_lesson_rewards.sql", import.meta.url), "utf8"),
+  mfa: readFileSync(new URL("../supabase/migrations/20261231153232_enforce_mfa_for_verified_accounts.sql", import.meta.url), "utf8"),
 };
 
 test("all inline JavaScript parses", () => {
@@ -118,6 +119,8 @@ test("avatar Edge Function validates authentication, size, MIME and file signatu
   assert.match(avatar, /stripWebpMetadata/);
   assert.match(avatar, /stripGifComments/);
   assert.match(avatar, /p_limit: 10, p_window_seconds: 3600/);
+  assert.match(avatar, /rpc\("user_mfa_required"\)/);
+  assert.match(avatar, /claims\.aal !== "aal2"/);
   assert.match(avatar, /contentLength/);
   assert.match(avatar, /oldProfile\?\.avatar_path/);
   assert.doesNotMatch(avatar, /file\.name/);
@@ -146,6 +149,18 @@ test("browser policy restricts external sources and referrer leakage", () => {
 test("lesson reward RPC rejects nonexistent lesson indices", () => {
   assert.match(migrations.lessonBounds, /p_lesson_index<lesson_count/);
   assert.match(migrations.lessonBounds, /delete from private\.academy_test_questions/);
+});
+
+test("enrolled MFA accounts are enforced at database and storage boundaries", () => {
+  assert.match(migrations.mfa, /auth\.mfa_factors/);
+  assert.match(migrations.mfa, /private\.enforce_user_mfa/);
+  assert.match(migrations.mfa, /as restrictive for all to authenticated/i);
+  assert.match(migrations.mfa, /auth\.jwt\(\)->>'aal'/);
+  assert.match(html, /auth\.mfa\.getAuthenticatorAssuranceLevel/);
+  assert.match(html, /auth\.mfa\.challenge/);
+  assert.match(html, /auth\.mfa\.verify/);
+  assert.match(html, /auth\.mfa\.enroll/);
+  assert.match(html, /auth\.mfa\.unenroll/);
 });
 
 test("unverified focus-session reward route is not exposed", () => {
@@ -181,5 +196,5 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 40/);
+  assert.match(html, /Testing build · Version 41/);
 });
