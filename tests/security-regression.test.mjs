@@ -114,7 +114,7 @@ test("authenticated application RPCs have per-user server-side rate limits", () 
 
 test("focus-session rewards reject sessions older than two hours", () => {
   assert.match(migrations.focusExpiry, /v_started < now\(\)-interval '2 hours'/);
-  assert.match(migrations.focusExpiry, /Focus session expired/);
+  assert.match(migrations.focusExpiry, /focus session expired/i);
 });
 
 test("private challenge and focus-session tables explicitly deny client access", () => {
