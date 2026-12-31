@@ -208,8 +208,8 @@ test("Spotify catalogue endpoint validates inputs and rate-limits public request
 test("browser policy restricts external sources and referrer leakage", () => {
   assert.match(html, /Content-Security-Policy/);
   assert.match(html, /default-src 'self'/);
-  assert.match(html, /script-src 'self' 'unsafe-inline' https:\/\/cdn\.jsdelivr\.net;/);
-  assert.doesNotMatch(html, /https:\/\/unpkg\.com/);
+  assert.match(html, /script-src 'self' 'unsafe-inline' https:\/\/cdn\.jsdelivr\.net https:\/\/unpkg\.com;/);
+  assert.match(html, /https:\/\/unpkg\.com\/@supabase\/supabase-js@2\.121\.0/);
   assert.match(html, /object-src 'none'/);
   assert.match(html, /base-uri 'self'/);
   assert.match(html, /form-action 'self'/);
@@ -294,5 +294,5 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 49/);
+  assert.match(html, /Testing build · Version 50/);
 });
