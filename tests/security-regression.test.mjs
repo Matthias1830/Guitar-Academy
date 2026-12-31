@@ -190,11 +190,17 @@ test("profile data has server-side size and path constraints", () => {
   assert.match(migrations.avatar, /revoke update\(avatar_path\)/);
 });
 
+test("signup responses do not disclose whether an email address exists", () => {
+  assert.doesNotMatch(html, /An account may already exist with this email address/);
+  assert.match(html, /We do not reveal whether an address is registered/);
+  assert.match(html, /user_already_exists/);
+});
+
 test("frontend contains no Supabase service-role or secret API key", () => {
   assert.doesNotMatch(html, /service_role/i);
   assert.doesNotMatch(html, /sb_secret_[A-Za-z0-9_-]+/);
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 41/);
+  assert.match(html, /Testing build · Version 42/);
 });
