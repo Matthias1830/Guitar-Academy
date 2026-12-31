@@ -135,7 +135,7 @@ test("profile data has server-side size and path constraints", () => {
   assert.match(migrations.profile, /profiles_bio_length/);
   assert.match(migrations.profile, /profiles_favourite_genres_count/);
   assert.match(migrations.profile, /profiles_avatar_path_owner/);
-  assert.match(migrations.profile, /revoke update\(avatar_path\)/);
+  assert.match(migrations.avatar, /revoke update\(avatar_path\)/);
 });
 
 test("frontend contains no Supabase service-role or secret API key", () => {
