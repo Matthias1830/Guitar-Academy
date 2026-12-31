@@ -150,6 +150,69 @@ function stripGifComments(bytes: Uint8Array): Uint8Array {
   }
   return bytes;
 }
+
+function getImageDimensions(bytes: Uint8Array, mime: string): { width: number; height: number } | null {
+  const decoder = new TextDecoder();
+  if (mime === "image/png" && bytes.length >= 24 && decoder.decode(bytes.slice(12, 16)) === "IHDR") {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    return { width: view.getUint32(16, false), height: view.getUint32(20, false) };
+  }
+  if (mime === "image/gif" && bytes.length >= 10) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    return { width: view.getUint16(6, true), height: view.getUint16(8, true) };
+  }
+  if (mime === "image/jpeg") {
+    let offset = 2;
+    while (offset + 4 < bytes.length) {
+      if (bytes[offset] !== 0xff) return null;
+      while (offset < bytes.length && bytes[offset] === 0xff) offset++;
+      if (offset >= bytes.length) return null;
+      const marker = bytes[offset++];
+      if (marker === 0xda || marker === 0xd9) break;
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+      if (offset + 2 > bytes.length) return null;
+      const length = (bytes[offset] << 8) | bytes[offset + 1];
+      if (length < 2 || offset + length > bytes.length) return null;
+      if ((marker >= 0xc0 && marker <= 0xcf) && ![0xc4,0xc8,0xcc].includes(marker)) {
+        if (length < 7) return null;
+        return {
+          height: (bytes[offset + 3] << 8) | bytes[offset + 4],
+          width: (bytes[offset + 5] << 8) | bytes[offset + 6],
+        };
+      }
+      offset += length;
+    }
+    return null;
+  }
+  if (mime === "image/webp" && bytes.length >= 30 && decoder.decode(bytes.slice(0,4)) === "RIFF") {
+    let offset = 12;
+    while (offset + 8 <= bytes.length) {
+      const type = decoder.decode(bytes.slice(offset, offset + 4));
+      const length = new DataView(bytes.buffer, bytes.byteOffset + offset + 4, 4).getUint32(0, true);
+      const data = offset + 8;
+      if (data + length > bytes.length) return null;
+      if (type === "VP8X" && length >= 10) {
+        return {
+          width: 1 + bytes[data + 4] + (bytes[data + 5] << 8) + (bytes[data + 6] << 16),
+          height: 1 + bytes[data + 7] + (bytes[data + 8] << 8) + (bytes[data + 9] << 16),
+        };
+      }
+      if (type === "VP8L" && length >= 5 && bytes[data] === 0x2f) {
+        const bits = (bytes[data + 1] | (bytes[data + 2] << 8) | (bytes[data + 3] << 16) | (bytes[data + 4] << 24)) >>> 0;
+        return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 };
+      }
+      if (type === "VP8 " && length >= 10 && bytes[data + 3] === 0x9d && bytes[data + 4] === 0x01 && bytes[data + 5] === 0x2a) {
+        return {
+          width: ((bytes[data + 6] | (bytes[data + 7] << 8)) & 0x3fff),
+          height: ((bytes[data + 8] | (bytes[data + 9] << 8)) & 0x3fff),
+        };
+      }
+      offset = data + length + (length & 1);
+    }
+  }
+  return null;
+}
+
 function stripImageMetadata(bytes: Uint8Array, mime: string): Uint8Array {
   if (mime === "image/jpeg") return stripJpegMetadata(bytes);
   if (mime === "image/png") return stripPngMetadata(bytes);
@@ -213,6 +276,9 @@ Deno.serve(async (req: Request) => {
     const bytes = new Uint8Array(await file.arrayBuffer());
     const detected = identifyImage(bytes);
     if (!detected || detected !== file.type) return respond({ error: "The file contents do not match the selected image type." }, 415);
+    const dimensions = getImageDimensions(bytes, detected);
+    if (!dimensions || dimensions.width < 1 || dimensions.height < 1 || dimensions.width > 4096 || dimensions.height > 4096 || dimensions.width * dimensions.height > 16000000)
+      return respond({ error: "Images must have valid dimensions no larger than 4096 by 4096 pixels." }, 413);
     const safeImageBytes = stripImageMetadata(bytes, detected);
     const extension = ({ "image/jpeg":"jpg", "image/png":"png", "image/webp":"webp", "image/gif":"gif" } as Record<string,string>)[detected];
     const path = user.id + "/" + Date.now() + "." + extension;
