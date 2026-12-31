@@ -198,6 +198,14 @@ test("profile data has server-side size and path constraints", () => {
   assert.match(migrations.avatar, /revoke update\(avatar_path\)/);
 });
 
+test("account recovery uses generic responses and a stronger new-password policy", () => {
+  assert.match(html, /resetPasswordForEmail/);
+  assert.match(html, /updateUser\(\{password\}\)/);
+  assert.match(html, /PASSWORD_RECOVERY/);
+  assert.match(html, /12,\}/);
+  assert.match(html, /We do not reveal whether the address is registered/);
+});
+
 test("signup responses do not disclose whether an email address exists", () => {
   assert.doesNotMatch(html, /An account may already exist with this email address/);
   assert.match(html, /We do not reveal whether an address is registered/);
@@ -210,5 +218,5 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 43/);
+  assert.match(html, /Testing build · Version 44/);
 });
