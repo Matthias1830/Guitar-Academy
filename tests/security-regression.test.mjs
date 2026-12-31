@@ -218,5 +218,5 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 44/);
+  assert.match(html, /Testing build · Version 45/);
 });
