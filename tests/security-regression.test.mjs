@@ -22,6 +22,7 @@ const migrations = {
   progressPolicies: readFileSync(new URL("../supabase/migrations/20261231153555_remove_direct_progress_write_policies.sql", import.meta.url), "utf8"),
   privateFunctions: readFileSync(new URL("../supabase/migrations/20261231153952_least_privilege_private_function_execution.sql", import.meta.url), "utf8"),
   rpcRateLimits: readFileSync(new URL("../supabase/migrations/20261231154150_rate_limit_authenticated_application_rpcs.sql", import.meta.url), "utf8"),
+  verifiedRewards: readFileSync(new URL("../supabase/migrations/20261231155038_verify_ear_training_and_focus_rewards_server_side.sql", import.meta.url), "utf8"),
 };
 
 test("all inline JavaScript parses", () => {
@@ -101,6 +102,23 @@ test("authenticated application RPCs have per-user server-side rate limits", () 
   assert.match(migrations.rpcRateLimits, /current_user <> ''postgres''/);
   assert.match(migrations.rpcRateLimits, /v_action:='test';v_limit:=120/);
   assert.match(migrations.rpcRateLimits, /v_action:='purchase';v_limit:=10/);
+});
+
+test("ear-training and focus rewards require server-created, one-time challenges", () => {
+  assert.match(migrations.verifiedRewards, /academy_ear_training_challenges/);
+  assert.match(migrations.verifiedRewards, /submit_academy_ear_training/);
+  assert.match(migrations.verifiedRewards, /jsonb_array_length\(p_answers\)<>10/);
+  assert.match(migrations.verifiedRewards, /v_score>=8/);
+  assert.match(migrations.verifiedRewards, /academy_focus_sessions/);
+  assert.match(migrations.verifiedRewards, /now\(\)-interval '15 minutes'/);
+  assert.match(migrations.verifiedRewards, /p_reward_type='practical'/);
+  assert.match(migrations.verifiedRewards, /Pass the lesson mastery test before claiming its practical reward/);
+  assert.doesNotMatch(migrations.verifiedRewards, /p_reward_type='ear_training'/);
+  assert.match(html, /rpc\("start_academy_ear_training"/);
+  assert.match(html, /rpc\("submit_academy_ear_training"/);
+  assert.match(html, /rpc\("start_academy_focus_session"/);
+  assert.match(html, /rpc\("complete_academy_focus_session"/);
+  assert.doesNotMatch(html, /awardServerReward\("ear_training"/);
 });
 
 test("private database functions use least-privilege execution grants", () => {
@@ -248,5 +266,5 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 45/);
+  assert.match(html, /Testing build · Version 46/);
 });
