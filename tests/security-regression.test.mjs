@@ -327,7 +327,7 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 58/);
+  assert.match(html, /Testing build · Version 60/);
 });
 
 
@@ -341,5 +341,18 @@ test("song library saves reliably and preserves IDs for edit and delete actions"
   assert.ok(html.includes("function editSong(id){const song=state.songs.find(item=>String(item.id)===String(id))"));
   assert.ok(html.includes("async function deleteSong(id)"));
   assert.ok(html.includes("clearTimeout(cloudSaveTimer);await saveCloudProgress(true)"));
-  assert.ok(html.includes("Version 58"));
+  assert.ok(html.includes("Version 60"));
+});
+
+test("Spotify catalogue requests are cached in memory and concurrent duplicates are shared", () => {
+  assert.match(html, /const spotifyCatalogueCache=new Map\(\),spotifyCataloguePending=new Map\(\)/);
+  assert.match(html, /expiresAt:Date\.now\(\)\+300000/);
+  assert.match(html, /if\(spotifyCataloguePending\.has\(key\)\)return spotifyCataloguePending\.get\(key\)/);
+  assert.match(html, /while\(spotifyCatalogueCache\.size>40\)/);
+  assert.doesNotMatch(html, /localStorage\.setItem\([^,]*(?:spotify|catalogue)/i);
+});
+
+test("song artwork uses small, lazy-decoded image resources", () => {
+  assert.match(html, /images\[images\.length-1\]\?\.url/);
+  assert.match(html, /loading="lazy" decoding="async" width="58" height="58"/);
 });
