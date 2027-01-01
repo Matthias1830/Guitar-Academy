@@ -41,6 +41,11 @@ async function rateAllowed(req: Request) {
 }
 let cachedToken = "";
 let tokenExpiresAt = 0;
+const catalogueCache = new Map<string, { expiresAt: number; body: unknown }>();
+function rememberCatalogue(key: string, body: unknown) {
+  catalogueCache.set(key, { expiresAt: Date.now() + 300_000, body });
+  while (catalogueCache.size > 100) catalogueCache.delete(catalogueCache.keys().next().value!);
+}
 async function spotifyToken() {
   if (cachedToken && Date.now() < tokenExpiresAt - 60_000) return cachedToken;
   const clientId = Deno.env.get("SPOTIFY_CLIENT_ID");
@@ -80,6 +85,14 @@ Deno.serve(async (req: Request) => {
         return jsonResponse({ error: "Search text must be between 1 and 120 printable characters." }, 400);
       endpoint = "https://api.spotify.com/v1/search?" + new URLSearchParams({ q, type: "track", market: "BE", limit: "8" });
     }
+    const cacheKey = artistId !== null
+      ? "artist:" + artistId
+      : "search:" + query!.trim().toLowerCase().replace(/\\s+/g, " ");
+    const cached = catalogueCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now())
+      return jsonResponse(cached.body, 200, "public, max-age=300");
+    if (cached) catalogueCache.delete(cacheKey);
+
     const token = await spotifyToken();
     const response = await fetchWithTimeout(endpoint, { headers: { Authorization: "Bearer " + token } });
     if (!response.ok) return jsonResponse({ error: "Spotify catalogue request failed. Please try again shortly." }, response.status === 429 ? 429 : 503);
@@ -87,7 +100,9 @@ Deno.serve(async (req: Request) => {
     if (!data || typeof data !== "object") return jsonResponse({ error: "Spotify returned an invalid response." }, 502);
     if (artistId !== null) {
       const genres = Array.isArray(data.genres) ? data.genres.filter((x: unknown) => typeof x === "string").slice(0, 20) : [];
-      return jsonResponse({ genres }, 200, "public, max-age=60");
+      const body = { genres };
+      rememberCatalogue(cacheKey, body);
+      return jsonResponse(body, 200, "public, max-age=300");
     }
     const rawTracks = Array.isArray(data.tracks?.items) ? data.tracks.items : [];
     const items = rawTracks.slice(0, 8).map((track: any) => ({
@@ -110,7 +125,9 @@ Deno.serve(async (req: Request) => {
           ? track.external_urls.spotify : "",
       },
     }));
-    return jsonResponse({ tracks: { items } }, 200, "public, max-age=60");
+    const body = { tracks: { items } };
+    rememberCatalogue(cacheKey, body);
+    return jsonResponse(body, 200, "public, max-age=300");
   } catch {
     return jsonResponse({ error: "Catalogue service temporarily unavailable." }, 503);
   }
