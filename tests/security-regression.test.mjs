@@ -87,7 +87,7 @@ test("song rendering escapes fields, allowlists status and binds safe per-button
   assert.match(html, /data-song-action/);
   assert.match(html, /querySelectorAll\('button\[data-song-action\]'\)/);
   assert.match(html, /button\.addEventListener\('click'/);
-  assert.match(html, /type="button" data-song-action=/);
+  assert.match(html, /type="button"[^>]*data-song-action=/);
   assert.doesNotMatch(html, /onclick="(?:editSong|deleteSong)\(/);
   assert.match(html, /esc\(s\.name\)/);
   assert.match(html, /esc\(s\.notes\)/);
