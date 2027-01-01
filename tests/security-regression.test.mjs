@@ -334,7 +334,7 @@ test("song library saves reliably and preserves IDs for edit and delete actions"
   assert.ok(html.includes("if(!form.reportValidity()||button.disabled)return"));
   assert.ok(html.includes("const index=state.songs.findIndex(item=>String(item.id)===String(id))"));
   assert.ok(html.includes("id=String(s.id||''),cover=safeHttpsUrl(s.cover)"));
-  assert.ok(html.includes("function editSong(id){let s=state.songs.find(x=>String(x.id)===String(id))"));
+  assert.ok(html.includes("function editSong(id){const song=state.songs.find(item=>String(item.id)===String(id))"));
   assert.ok(html.includes("async function deleteSong(id)"));
   assert.ok(html.includes("clearTimeout(cloudSaveTimer);await saveCloudProgress()"));
   assert.ok(html.includes("Version 55"));
