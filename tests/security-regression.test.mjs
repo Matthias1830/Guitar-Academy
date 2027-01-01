@@ -25,6 +25,7 @@ const migrations = {
   verifiedRewards: readFileSync(new URL("../supabase/migrations/20261231155038_verify_ear_training_and_focus_rewards_server_side.sql", import.meta.url), "utf8"),
   privateSessionPolicies: readFileSync(new URL("../supabase/migrations/20261231155349_explicitly_deny_client_access_to_private_session_tables.sql", import.meta.url), "utf8"),
   focusExpiry: readFileSync(new URL("../supabase/migrations/20261231155533_expire_focus_sessions_before_late_completion.sql", import.meta.url), "utf8"),
+  performance: readFileSync(new URL("../supabase/migrations/20270101131000_optimise_private_foreign_key_indexes_and_mfa_rls.sql", import.meta.url), "utf8"),
 };
 
 test("all inline JavaScript parses", () => {
@@ -355,4 +356,23 @@ test("Spotify catalogue requests are cached in memory and concurrent duplicates 
 test("song artwork uses small, lazy-decoded image resources", () => {
   assert.match(html, /images\[images\.length-1\]\?\.url/);
   assert.match(html, /loading="lazy" decoding="async" width="58" height="58"/);
+});
+
+test("Spotify Edge Function caches only public catalogue data after rate limiting", () => {
+  assert.match(spotify, /const catalogueCache = new Map/);
+  assert.match(spotify, /if \(cached && cached\.expiresAt > Date\.now\(\)\)/);
+  assert.match(spotify, /rememberCatalogue\(cacheKey, body\)/);
+  assert.match(spotify, /public, max-age=300/);
+  assert.match(spotify, /await rateAllowed\(req\)/);
+  assert.match(spotify, /while \(catalogueCache\.size > 100\)/);
+});
+
+test("database performance migration adds only FK indexes and keeps MFA RLS checks restrictive", () => {
+  assert.match(migrations.performance, /on private\.academy_ear_training_challenges \(user_id\)/);
+  assert.match(migrations.performance, /on private\.academy_lesson_completions \(module_id\)/);
+  assert.match(migrations.performance, /on private\.academy_test_attempts \(module_id, lesson_index, question_index\)/);
+  assert.match(migrations.performance, /on private\.academy_wallets \(learning_start_module\)/);
+  assert.match(migrations.performance, /as restrictive/);
+  assert.match(migrations.performance, /select private\.user_has_verified_mfa\(\(select auth\.uid\(\)\)\)/);
+  assert.match(migrations.performance, /select auth\.jwt\(\)/);
 });
