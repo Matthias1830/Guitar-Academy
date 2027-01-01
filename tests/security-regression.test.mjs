@@ -324,7 +324,7 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 54/);
+  assert.match(html, /Testing build · Version 55/);
 });
 
 
@@ -337,5 +337,5 @@ test("song library saves reliably and preserves IDs for edit and delete actions"
   assert.ok(html.includes("function editSong(id){let s=state.songs.find(x=>String(x.id)===String(id))"));
   assert.ok(html.includes("async function deleteSong(id)"));
   assert.ok(html.includes("clearTimeout(cloudSaveTimer);await saveCloudProgress()"));
-  assert.ok(html.includes("Version 54"));
+  assert.ok(html.includes("Version 55"));
 });
