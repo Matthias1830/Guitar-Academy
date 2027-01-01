@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import { Script } from "node:vm";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const academy = readFileSync(new URL("../academy.js", import.meta.url), "utf8");
+const app = html + "\n" + academy;
 const spotify = readFileSync(new URL("../supabase/functions/spotify-catalogue/index.ts", import.meta.url), "utf8");
 const avatar = readFileSync(new URL("../supabase/functions/upload-avatar/index.ts", import.meta.url), "utf8");
 const supabaseConfig = readFileSync(new URL("../supabase/config.toml", import.meta.url), "utf8");
@@ -31,12 +33,13 @@ const migrations = {
 test("all inline JavaScript parses", () => {
   const blocks = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map((match) => match[1]).filter((source) => source.trim());
-  assert.ok(blocks.length >= 2, "expected application scripts");
+  assert.ok(blocks.length >= 1, "expected inline bootstrap script");
   blocks.forEach((source, index) => new Script(source, { filename: "inline-" + (index + 1) + ".js" }));
+  new Script(academy, { filename: "academy.js" });
 });
 
 test("HTML escaping blocks stored markup and script payloads", () => {
-  const line = html.split("\n").find((value) => value.startsWith("function esc(v)"));
+  const line = app.split("\n").find((value) => value.startsWith("function esc(v)"));
   assert.ok(line, "HTML escaping helper must exist");
   const esc = new Function(line + "; return esc;")();
   assert.equal(esc('<img src=x onerror=alert(1)>'), "&lt;img src=x onerror=alert(1)&gt;");
@@ -44,73 +47,73 @@ test("HTML escaping blocks stored markup and script payloads", () => {
 });
 
 test("chord lab escapes all values before inserting dynamic HTML", () => {
-  assert.match(html, /innerHTML="<strong>"\+esc\(root\)\+esc\(suffix\)/);
-  assert.match(html, /esc\(notes\.join\(" · "\)\)/);
-  assert.match(html, /esc\(f\[f\.length-1\]\)/);
+  assert.match(app, /innerHTML="<strong>"\+esc\(root\)\+esc\(suffix\)/);
+  assert.match(app, /esc\(notes\.join\(" · "\)\)/);
+  assert.match(app, /esc\(f\[f\.length-1\]\)/);
 });
 
 test("saved song URLs reject script and non-HTTPS schemes", () => {
-  const line = html.split("\n").find((value) => value.startsWith("function safeHttpsUrl(value)"));
+  const line = app.split("\n").find((value) => value.startsWith("function safeHttpsUrl(value)"));
   assert.ok(line, "safeHttpsUrl helper must exist");
   const safeHttpsUrl = new Function("URL", line + "; return safeHttpsUrl;")(URL);
   assert.equal(safeHttpsUrl("javascript:alert(1)"), "");
-  assert.equal(safeHttpsUrl("data:text/html,test"), "");
+  assert.equal(safeHttpsUrl("data:text/app,test"), "");
   assert.equal(safeHttpsUrl("http://example.com/image.png"), "");
   assert.equal(safeHttpsUrl("/relative/path"), "");
   assert.equal(safeHttpsUrl("https://example.com/image.png"), "https://example.com/image.png");
 });
 
 test("Spotify lookup state is initialized without a temporal-dead-zone failure", () => {
-  assert.match(html, /var lookupMatches=\[\];/);
-  assert.match(html, /lookupMatches=data\.tracks\?\.items\|\|\[\]/);
-  assert.match(html, /function chooseTrack\(i\)\{let t=lookupMatches\[i\]/);
+  assert.match(app, /var lookupMatches=\[\];/);
+  assert.match(app, /lookupMatches=data\.tracks\?\.items\|\|\[\]/);
+  assert.match(app, /function chooseTrack\(i\)\{let t=lookupMatches\[i\]/);
 });
 
 test("lesson Previous and Next controls share the footer row", () => {
-  assert.match(html, /id="coursePrevious"[^>]*hidden/);
-  assert.match(html, /id="coursePrevious" onclick="changeLearningStep\(-1\)"/);
-  assert.match(html, /course\.learnStep<d\.learn\.length-1\?"Next →"/);
-  assert.doesNotMatch(html, /Next idea/);
-  assert.match(html, /course-footer-actions[^}]*|<div class="course-footer-actions">[\s\S]*?id="coursePrevious"[\s\S]*?id="courseNext"/);
+  assert.match(app, /id="coursePrevious"[^>]*hidden/);
+  assert.match(app, /id="coursePrevious" onclick="changeLearningStep\(-1\)"/);
+  assert.match(app, /course\.learnStep<d\.learn\.length-1\?"Next →"/);
+  assert.doesNotMatch(app, /Next idea/);
+  assert.match(app, /course-footer-actions[^}]*|<div class="course-footer-actions">[\s\S]*?id="coursePrevious"[\s\S]*?id="courseNext"/);
 });
 
 test("Spotify artwork URLs are HTTPS-validated before HTML insertion", () => {
-  assert.match(html, /let art=safeHttpsUrl\(t\.album\?\.images/);
-  assert.match(html, /esc\(art\)/);
+  assert.match(app, /let art=safeHttpsUrl\(t\.album\?\.images/);
+  assert.match(app, /esc\(art\)/);
 });
 
 test("song rendering escapes fields, allowlists status and binds safe per-button actions", () => {
-  assert.match(html, /\['learning','play','mastered'\]\.includes\(s\.status\)/);
-  assert.match(html, /cover=safeHttpsUrl\(s\.cover\)/);
-  assert.match(html, /songUrl=safeHttpsUrl\(s\.link\)/);
-  assert.match(html, /spotifyUrl=safeHttpsUrl\(s\.spotifyUrl\)/);
-  assert.match(html, /data-song-id=/);
-  assert.match(html, /data-song-action/);
-  assert.match(html, /querySelectorAll\('button\[data-song-action\]'\)/);
-  assert.match(html, /button\.addEventListener\('click'/);
-  assert.match(html, /type="button"[^>]*data-song-action=/);
-  assert.doesNotMatch(html, /onclick="(?:editSong|deleteSong)\(/);
-  assert.match(html, /esc\(s\.name\)/);
-  assert.match(html, /esc\(s\.notes\)/);
+  assert.match(app, /\['learning','play','mastered'\]\.includes\(s\.status\)/);
+  assert.match(app, /cover=safeHttpsUrl\(s\.cover\)/);
+  assert.match(app, /songUrl=safeHttpsUrl\(s\.link\)/);
+  assert.match(app, /spotifyUrl=safeHttpsUrl\(s\.spotifyUrl\)/);
+  assert.match(app, /data-song-id=/);
+  assert.match(app, /data-song-action/);
+  assert.match(app, /querySelectorAll\('button\[data-song-action\]'\)/);
+  assert.match(app, /button\.addEventListener\('click'/);
+  assert.match(app, /type="button"[^>]*data-song-action=/);
+  assert.doesNotMatch(app, /onclick="(?:editSong|deleteSong)\(/);
+  assert.match(app, /esc\(s\.name\)/);
+  assert.match(app, /esc\(s\.notes\)/);
 });
 
 test("external song links open without opener access", () => {
-  assert.match(html, /rel="noopener noreferrer nofollow"/);
+  assert.match(app, /rel="noopener noreferrer nofollow"/);
 });
 
 test("signed-in progress and purchases use server RPCs, not direct table writes", () => {
-  assert.match(html, /rpc\("save_academy_progress"/);
-  assert.match(html, /rpc\("load_academy_progress"/);
-  assert.match(html, /rpc\("check_academy_test_answer"/);
-  assert.match(html, /rpc\("buy_academy_reward"/);
-  assert.match(html, /rpc\("claim_academy_reward"/);
-  assert.doesNotMatch(html, /\.from\(["']user_progress["']\)\.upsert/);
+  assert.match(app, /rpc\("save_academy_progress"/);
+  assert.match(app, /rpc\("load_academy_progress"/);
+  assert.match(app, /rpc\("check_academy_test_answer"/);
+  assert.match(app, /rpc\("buy_academy_reward"/);
+  assert.match(app, /rpc\("claim_academy_reward"/);
+  assert.doesNotMatch(app, /\.from\(["']user_progress["']\)\.upsert/);
 });
 
 test("server-controlled wallet fields override local progress after sync", () => {
-  assert.match(html, /function applyTrustedProgressFields/);
-  assert.match(html, /"xp","spendableXP","purchasedRewards","moduleRewards","completed"/);
-  assert.match(html, /"activeTheme","equippedTitle"/);
+  assert.match(app, /function applyTrustedProgressFields/);
+  assert.match(app, /"xp","spendableXP","purchasedRewards","moduleRewards","completed"/);
+  assert.match(app, /"activeTheme","equippedTitle"/);
   assert.match(migrations.wallet, /v_safe := p_state - array/);
   assert.match(migrations.wallet, /revoke all privileges on table public\.user_progress/);
   assert.match(migrations.wallet, /grant select on table public\.user_progress to authenticated/);
@@ -157,11 +160,11 @@ test("ear-training and focus rewards require server-created, one-time challenges
   assert.match(migrations.verifiedRewards, /p_reward_type='practical'/);
   assert.match(migrations.verifiedRewards, /Pass the lesson mastery test before claiming its practical reward/);
   assert.doesNotMatch(migrations.verifiedRewards, /p_reward_type='ear_training'/);
-  assert.match(html, /rpc\("start_academy_ear_training"/);
-  assert.match(html, /rpc\("submit_academy_ear_training"/);
-  assert.match(html, /rpc\("start_academy_focus_session"/);
-  assert.match(html, /rpc\("complete_academy_focus_session"/);
-  assert.doesNotMatch(html, /awardServerReward\("ear_training"/);
+  assert.match(app, /rpc\("start_academy_ear_training"/);
+  assert.match(app, /rpc\("submit_academy_ear_training"/);
+  assert.match(app, /rpc\("start_academy_focus_session"/);
+  assert.match(app, /rpc\("complete_academy_focus_session"/);
+  assert.doesNotMatch(app, /awardServerReward\("ear_training"/);
 });
 
 test("private database functions use least-privilege execution grants", () => {
@@ -173,7 +176,7 @@ test("private database functions use least-privilege execution grants", () => {
 test("cloud progress is read-only through the public Data API", () => {
   assert.match(migrations.progressPolicies, /drop policy if exists .*create their own progress/i);
   assert.match(migrations.progressPolicies, /drop policy if exists .*update their own progress/i);
-  assert.doesNotMatch(html, /\.from\(["']user_progress["']\)\.(?:insert|upsert|update|delete)/);
+  assert.doesNotMatch(app, /\.from\(["']user_progress["']\)\.(?:insert|upsert|update|delete)/);
 });
 
 test("API roles cannot truncate protected application tables", () => {
@@ -187,9 +190,9 @@ test("avatar storage is private and direct client uploads are removed", () => {
   assert.match(migrations.avatar, /set public=false/);
   assert.match(migrations.avatar, /drop policy if exists .*upload their own avatar/i);
   assert.match(migrations.avatar, /drop policy if exists .*update their own avatar/i);
-  assert.match(html, /functions\/v1\/upload-avatar/);
-  assert.match(html, /createSignedUrl\(data\.avatar_path,3600\)/);
-  assert.doesNotMatch(html, /\.storage\.from\(["']avatars["']\)\.upload\(/);
+  assert.match(app, /functions\/v1\/upload-avatar/);
+  assert.match(app, /createSignedUrl\(data\.avatar_path,3600\)/);
+  assert.doesNotMatch(app, /\.storage\.from\(["']avatars["']\)\.upload\(/);
 });
 
 test("avatar cleanup cannot delete another user's or a traversed storage path", () => {
@@ -240,15 +243,15 @@ test("Spotify catalogue endpoint validates inputs and rate-limits public request
 });
 
 test("browser policy restricts external sources and referrer leakage", () => {
-  assert.match(html, /Content-Security-Policy/);
-  assert.match(html, /default-src 'self'/);
-  assert.match(html, /script-src 'self' 'unsafe-inline' https:\/\/cdn\.jsdelivr\.net https:\/\/unpkg\.com;/);
-  assert.match(html, /https:\/\/unpkg\.com\/@supabase\/supabase-js@2\.121\.0/);
-  assert.match(html, /object-src 'none'/);
-  assert.match(html, /base-uri 'self'/);
-  assert.match(html, /form-action 'self'/);
-  assert.match(html, /upgrade-insecure-requests/);
-  assert.match(html, /strict-origin-when-cross-origin/);
+  assert.match(app, /Content-Security-Policy/);
+  assert.match(app, /default-src 'self'/);
+  assert.match(app, /script-src 'self' 'unsafe-inline' https:\/\/cdn\.jsdelivr\.net https:\/\/unpkg\.com;/);
+  assert.match(app, /https:\/\/unpkg\.com\/@supabase\/supabase-js@2\.121\.0/);
+  assert.match(app, /object-src 'none'/);
+  assert.match(app, /base-uri 'self'/);
+  assert.match(app, /form-action 'self'/);
+  assert.match(app, /upgrade-insecure-requests/);
+  assert.match(app, /strict-origin-when-cross-origin/);
 });
 
 test("lesson reward RPC rejects nonexistent lesson indices", () => {
@@ -261,12 +264,12 @@ test("enrolled MFA accounts are enforced at database and storage boundaries", ()
   assert.match(migrations.mfa, /private\.enforce_user_mfa/);
   assert.match(migrations.mfa, /as restrictive for all to authenticated/i);
   assert.match(migrations.mfa, /auth\.jwt\(\)->>'aal'/);
-  assert.match(html, /auth\.mfa\.getAuthenticatorAssuranceLevel/);
-  assert.match(html, /auth\.mfa\.challenge/);
-  assert.match(html, /auth\.mfa\.verify/);
-  assert.match(html, /auth\.mfa\.enroll/);
-  assert.match(html, /auth\.mfa\.unenroll/);
-  assert.match(html, /if\(factor\)\{/);
+  assert.match(app, /auth\.mfa\.getAuthenticatorAssuranceLevel/);
+  assert.match(app, /auth\.mfa\.challenge/);
+  assert.match(app, /auth\.mfa\.verify/);
+  assert.match(app, /auth\.mfa\.enroll/);
+  assert.match(app, /auth\.mfa\.unenroll/);
+  assert.match(app, /if\(factor\)\{/);
 });
 
 test("unverified focus-session reward route is not exposed", () => {
@@ -297,65 +300,65 @@ test("profile data has server-side size and path constraints", () => {
 });
 
 test("daily-goal dates use the same UTC day as server reward ledgers", () => {
-  assert.match(html, /function serverDateKey\(\)\{return new Date\(\)\.toISOString\(\)\.slice\(0,10\)\}/);
-  assert.match(html, /function qualifyDailyGoal\(reason\)\{const today=serverDateKey\(\)/);
-  assert.match(html, /goalDone=state\.dailyGoalDate===serverDateKey\(\)/);
+  assert.match(app, /function serverDateKey\(\)\{return new Date\(\)\.toISOString\(\)\.slice\(0,10\)\}/);
+  assert.match(app, /function qualifyDailyGoal\(reason\)\{const today=serverDateKey\(\)/);
+  assert.match(app, /goalDone=state\.dailyGoalDate===serverDateKey\(\)/);
 });
 
 test("account recovery uses generic responses and a stronger new-password policy", () => {
-  assert.match(html, /resetPasswordForEmail/);
-  assert.match(html, /updateUser\(\{password\}\)/);
-  assert.match(html, /PASSWORD_RECOVERY/);
-  assert.match(html, /12,\}/);
-  assert.match(html, /We do not reveal whether the address is registered/);
+  assert.match(app, /resetPasswordForEmail/);
+  assert.match(app, /updateUser\(\{password\}\)/);
+  assert.match(app, /PASSWORD_RECOVERY/);
+  assert.match(app, /12,\}/);
+  assert.match(app, /We do not reveal whether the address is registered/);
 });
 
 test("signup responses do not disclose whether an email address exists", () => {
-  assert.doesNotMatch(html, /An account may already exist with this email address/);
-  assert.match(html, /We do not reveal whether an address is registered/);
-  assert.match(html, /user_already_exists/);
+  assert.doesNotMatch(app, /An account may already exist with this email address/);
+  assert.match(app, /We do not reveal whether an address is registered/);
+  assert.match(app, /user_already_exists/);
 });
 
 test("current source files contain no common high-risk credential formats", () => {
-  const sources = html + "\n" + spotify + "\n" + avatar;
+  const sources = app + "\n" + spotify + "\n" + avatar;
   assert.doesNotMatch(sources, /sk_live_[A-Za-z0-9]+|ghp_[A-Za-z0-9]+|github_pat_[A-Za-z0-9_]+|sb_secret_[A-Za-z0-9_-]+|-----BEGIN PRIVATE KEY-----|AKIA[0-9A-Z]{16}/);
-  assert.doesNotMatch(html, /SPOTIFY_CLIENT_SECRET\s*[:=]\s*["'][^"']+/);
+  assert.doesNotMatch(app, /SPOTIFY_CLIENT_SECRET\s*[:=]\s*["'][^"']+/);
 });
 
 test("frontend contains no Supabase service-role or secret API key", () => {
-  assert.doesNotMatch(html, /service_role/i);
-  assert.doesNotMatch(html, /sb_secret_[A-Za-z0-9_-]+/);
+  assert.doesNotMatch(app, /service_role/i);
+  assert.doesNotMatch(app, /sb_secret_[A-Za-z0-9_-]+/);
 });
 
 test("visible deployment version marker is present and numeric", () => {
-  assert.match(html, /Testing build · Version \d+/);
-  assert.equal((html.match(/Testing build · Version \d+/g)||[]).length, 1);
+  assert.match(app, /Testing build · Version \d+/);
+  assert.equal((app.match(/Testing build · Version \d+/g)||[]).length, 1);
 });
 
 
 test("song library saves reliably and preserves IDs for edit and delete actions", () => {
-  assert.ok(html.includes('id="saveSongButton" type="submit">Save song'));
-  assert.ok(html.includes('onsubmit="return saveSongForm(event)"'));
-  assert.ok(html.includes("async function saveSongForm(e)"));
-  assert.ok(html.includes("if(!form.reportValidity()||button.disabled)return"));
-  assert.ok(html.includes("const index=state.songs.findIndex(item=>String(item.id)===String(id))"));
-  assert.ok(html.includes("id=String(s.id||''),cover=safeHttpsUrl(s.cover)"));
-  assert.ok(html.includes("function editSong(id){const song=state.songs.find(item=>String(item.id)===String(id))"));
-  assert.ok(html.includes("async function deleteSong(id)"));
-  assert.ok(html.includes("clearTimeout(cloudSaveTimer);await saveCloudProgress(true)"));
+  assert.ok(app.includes('id="saveSongButton" type="submit">Save song'));
+  assert.ok(app.includes('onsubmit="return saveSongForm(event)"'));
+  assert.ok(app.includes("async function saveSongForm(e)"));
+  assert.ok(app.includes("if(!form.reportValidity()||button.disabled)return"));
+  assert.ok(app.includes("const index=state.songs.findIndex(item=>String(item.id)===String(id))"));
+  assert.ok(app.includes("id=String(s.id||''),cover=safeHttpsUrl(s.cover)"));
+  assert.ok(app.includes("function editSong(id){const song=state.songs.find(item=>String(item.id)===String(id))"));
+  assert.ok(app.includes("async function deleteSong(id)"));
+  assert.ok(app.includes("clearTimeout(cloudSaveTimer);await saveCloudProgress(true)"));
 });
 
 test("Spotify catalogue requests are cached in memory and concurrent duplicates are shared", () => {
-  assert.match(html, /const spotifyCatalogueCache=new Map\(\),spotifyCataloguePending=new Map\(\)/);
-  assert.match(html, /expiresAt:Date\.now\(\)\+300000/);
-  assert.match(html, /if\(spotifyCataloguePending\.has\(key\)\)return spotifyCataloguePending\.get\(key\)/);
-  assert.match(html, /while\(spotifyCatalogueCache\.size>40\)/);
-  assert.doesNotMatch(html, /localStorage\.setItem\([^,]*(?:spotify|catalogue)/i);
+  assert.match(app, /const spotifyCatalogueCache=new Map\(\),spotifyCataloguePending=new Map\(\)/);
+  assert.match(app, /expiresAt:Date\.now\(\)\+300000/);
+  assert.match(app, /if\(spotifyCataloguePending\.has\(key\)\)return spotifyCataloguePending\.get\(key\)/);
+  assert.match(app, /while\(spotifyCatalogueCache\.size>40\)/);
+  assert.doesNotMatch(app, /localStorage\.setItem\([^,]*(?:spotify|catalogue)/i);
 });
 
 test("song artwork uses small, lazy-decoded image resources", () => {
-  assert.match(html, /images\[images\.length-1\]\?\.url/);
-  assert.match(html, /loading="lazy" decoding="async" width="58" height="58"/);
+  assert.match(app, /images\[images\.length-1\]\?\.url/);
+  assert.match(app, /loading="lazy" decoding="async" width="58" height="58"/);
 });
 
 test("Spotify Edge Function caches only public catalogue data after rate limiting", () => {
@@ -378,9 +381,9 @@ test("database performance migration adds only FK indexes and keeps MFA RLS chec
 });
 
 test("profile loading selects only required columns and safely reuses signed avatar URLs", () => {
-  assert.match(html, /select\("username,display_name,bio,favourite_genres,visibility,avatar_path"\)/);
-  assert.match(html, /academyAvatarSignedCache/);
-  assert.match(html, /cached\.expiresAt>Date\.now\(\)\+60000/);
-  assert.match(html, /expiresAt:Date\.now\(\)\+1800000/);
-  assert.match(html, /if\(academyUser\?\.id!==userId\)return/);
+  assert.match(app, /select\("username,display_name,bio,favourite_genres,visibility,avatar_path"\)/);
+  assert.match(app, /academyAvatarSignedCache/);
+  assert.match(app, /cached\.expiresAt>Date\.now\(\)\+60000/);
+  assert.match(app, /expiresAt:Date\.now\(\)\+1800000/);
+  assert.match(app, /if\(academyUser\?\.id!==userId\)return/);
 });
