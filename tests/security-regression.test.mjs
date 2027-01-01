@@ -65,6 +65,14 @@ test("Spotify lookup state is initialized without a temporal-dead-zone failure",
   assert.match(html, /function chooseTrack\(i\)\{let t=lookupMatches\[i\]/);
 });
 
+test("lesson Previous and Next controls share the footer row", () => {
+  assert.match(html, /id="coursePrevious"[^>]*hidden/);
+  assert.match(html, /id="coursePrevious" onclick="changeLearningStep\(-1\)"/);
+  assert.match(html, /course\.learnStep<d\.learn\.length-1\?"Next →"/);
+  assert.doesNotMatch(html, /Next idea/);
+  assert.match(html, /course-footer-actions[^}]*|<div class="course-footer-actions">[\s\S]*?id="coursePrevious"[\s\S]*?id="courseNext"/);
+});
+
 test("Spotify artwork URLs are HTTPS-validated before HTML insertion", () => {
   assert.match(html, /let art=safeHttpsUrl\(t\.album\?\.images/);
   assert.match(html, /esc\(art\)/);
@@ -316,5 +324,5 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 52/);
+  assert.match(html, /Testing build · Version 53/);
 });
