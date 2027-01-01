@@ -328,7 +328,7 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 60/);
+  assert.match(html, /Testing build · Version 61/);
 });
 
 
@@ -342,7 +342,7 @@ test("song library saves reliably and preserves IDs for edit and delete actions"
   assert.ok(html.includes("function editSong(id){const song=state.songs.find(item=>String(item.id)===String(id))"));
   assert.ok(html.includes("async function deleteSong(id)"));
   assert.ok(html.includes("clearTimeout(cloudSaveTimer);await saveCloudProgress(true)"));
-  assert.ok(html.includes("Version 60"));
+  assert.ok(html.includes("Version 61"));
 });
 
 test("Spotify catalogue requests are cached in memory and concurrent duplicates are shared", () => {
@@ -375,4 +375,12 @@ test("database performance migration adds only FK indexes and keeps MFA RLS chec
   assert.match(migrations.performance, /as restrictive/);
   assert.match(migrations.performance, /select private\.user_has_verified_mfa\(\(select auth\.uid\(\)\)\)/);
   assert.match(migrations.performance, /select auth\.jwt\(\)/);
+});
+
+test("profile loading selects only required columns and safely reuses signed avatar URLs", () => {
+  assert.match(html, /select\("username,display_name,bio,favourite_genres,visibility,avatar_path"\)/);
+  assert.match(html, /academyAvatarSignedCache/);
+  assert.match(html, /cached\.expiresAt>Date\.now\(\)\+60000/);
+  assert.match(html, /expiresAt:Date\.now\(\)\+1800000/);
+  assert.match(html, /if\(academyUser\?\.id!==userId\)return/);
 });
