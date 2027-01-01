@@ -35,7 +35,7 @@ h1{font-size:clamp(34px,5vw,56px);line-height:1.02;letter-spacing:-.045em;margin
 <body><div class="app">
 <header><div class="brand"><div class="brand-icon">♫</div><div>GUITAR ACADEMY<small>Understand music. Play with confidence. <span id="equippedTitle"></span></small></div></div><div class="header-right"><button type="button" class="header-profile" id="headerProfile" onclick="showView('account')" aria-label="Open your account" style="display:none"><img id="headerProfileAvatar" alt="" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23293222'/%3E%3Ctext x='32' y='43' font-size='28' text-anchor='middle' fill='%23b7ef72'%3E♫%3C/text%3E%3C/svg%3E"><span id="headerProfileName">Player</span></button><div class="pill">🔥 <strong id="streak">0</strong> day streak</div><div class="pill">✦ <strong id="xp">0</strong> XP</div><div class="pill">Level <strong id="headerLevel">1</strong></div></div></header>
 <nav><button type="button" class="active" data-view="home">⌂ Home</button><button type="button" data-view="path">▦ Learning path</button><button type="button" data-view="songs">♫ My Songs</button><button type="button" data-view="account">◉ Account</button><button type="button" data-view="shop">✦ Reward Shop</button><button type="button" data-view="tools">⚙ Practice tools</button></nav>
-<section id="home" class="view active"><div class="hero"><div class="panel"><div class="eyebrow">Your personal guitar programme</div><h1>Understand the music.<br><span>Play with confidence.</span></h1><p class="hero-copy">Build the skills to play, hear, understand and create music. Learn the foundations, connect theory to real songs, and develop your own musical voice at your own pace.</p><div class="actions"><button class="primary" onclick="continueLearning()">Continue learning →</button><button class="secondary" onclick="showView('songs')">♫ My song library</button><button class="secondary" onclick="retakePlacement()">Change starting level</button></div></div><div class="panel stats"><div class="stat"><b id="weeksDone">0/24</b><span>Modules completed</span></div><div class="stat"><b id="progressPct">0%</b><span>Academy progress</span></div><div class="stat"><b id="lessonsDone">0</b><span>Lessons completed</span></div><div class="stat"><b>1</b><span>Guitar level</span></div></div></div><div class="build-notice" role="status" aria-live="polite"><span class="build-dot" aria-hidden="true"></span><div><strong>Testing build · Version 62</strong><p>This is a new test version. The version number will change with each update, so you can tell when a fresh build has reached the site.</p></div><span class="build-tag">TEST BUILD</span></div>
+<section id="home" class="view active"><div class="hero"><div class="panel"><div class="eyebrow">Your personal guitar programme</div><h1>Understand the music.<br><span>Play with confidence.</span></h1><p class="hero-copy">Build the skills to play, hear, understand and create music. Learn the foundations, connect theory to real songs, and develop your own musical voice at your own pace.</p><div class="actions"><button class="primary" onclick="continueLearning()">Continue learning →</button><button class="secondary" onclick="showView('songs')">♫ My song library</button><button class="secondary" onclick="retakePlacement()">Change starting level</button></div></div><div class="panel stats"><div class="stat"><b id="weeksDone">0/24</b><span>Modules completed</span></div><div class="stat"><b id="progressPct">0%</b><span>Academy progress</span></div><div class="stat"><b id="lessonsDone">0</b><span>Lessons completed</span></div><div class="stat"><b>1</b><span>Guitar level</span></div></div></div><div class="build-notice" role="status" aria-live="polite"><span class="build-dot" aria-hidden="true"></span><div><strong>Testing build · Version 63</strong><p>This is a new test version. The version number will change with each update, so you can tell when a fresh build has reached the site.</p></div><span class="build-tag">TEST BUILD</span></div>
 <div class="panel xp-panel"><div class="xp-top"><div><div class="eyebrow">Your guitarist rank</div><h2><span id="levelName">Rookie</span> · Level <span id="levelNumber">1</span></h2><p id="xpToNext">Earn XP to reach your next level.</p></div><div class="xp-total"><strong id="xpTotal">0</strong><span>total XP</span></div></div><div class="xp-track"><span id="xpFill"></span></div><div class="xp-foot"><span id="xpProgress">0 / 100 XP</span><span id="nextReward">Next milestone: 100 XP</span></div><div class="section-head" style="margin:22px 0 10px"><div><h3>Milestone rewards</h3><p>Keep learning to unlock these titles.</p></div></div><div class="milestones" id="xpMilestones"></div><div class="section-head" style="margin:18px 0 8px"><div><h3>Skill achievements</h3><p>Earn these by mastering whole areas of the course.</p></div></div><div id="achievementList" class="achievement-list"></div><p class="tiny" id="practicalDailyXP">Practical guitar exercises earn up to 30 bonus XP each day.</p></div><div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="secondary" onclick="resetLearningProgress()">↻ Reset lessons</button><button class="secondary" onclick="resetStreakAndXP()">↻ Reset streak &amp; XP</button></div>
  <div class="grid" id="homeModules"></div>
 <div class="section-head"><div><h2>Today's practice</h2><p>Make your first notes count</p></div></div><div class="practice"><div class="panel"><div class="eyebrow">⚡ Daily focus</div><h2>A small session makes a difference</h2><p>Tune up, play the A minor pentatonic scale slowly, then make a tiny melody using just five notes.</p><div class="timer" id="timer">15:00</div><div class="actions"><button class="primary" id="timerBtn" onclick="toggleTimer()">Start</button><button class="secondary" onclick="resetTimer()">↺ Reset</button></div></div><div class="panel"><div class="eyebrow">Daily goal · automatic</div><h2 id="dailyGoalTitle">Build a little momentum</h2><p id="dailyGoalText">Earn 20 XP automatically once per day by meeting any one of these criteria:</p><ul class="daily-goal-criteria"><li>Finish the 15-minute focus timer.</li><li>Master a lesson with a perfect 3/3 result.</li><li>Score at least 8/10 in an ear-training round.</li><li>Complete two different practical exercises.</li></ul><div class="daily-goal-status" id="dailyGoalStatus" aria-live="polite">Not yet achieved today · progress is tracked automatically.</div></div></div>
@@ -556,7 +556,7 @@ function validateCourseData(){
    (d.test||[]).forEach((q,n)=>{if(practicePrompts.has(String(q[0]||"").trim().toLowerCase()))problems.push("Practice/test prompt overlap: "+key+" #"+(n+1))});
    ["practice","test"].forEach(stage=>{
     let qs=d[stage];
-    if(!Array.isArray(qs)||qs.length!==(i>=19?2:3)){problems.push("Unexpected "+stage+" question count: "+key);return}
+    const expectedCount=i>=19?2:(stage==="test"&&(i===14||i===15)?4:3);if(!Array.isArray(qs)||qs.length!==expectedCount){problems.push("Unexpected "+stage+" question count: "+key);return}
     qs.forEach((q,n)=>{
      if(!Array.isArray(q)||q.length<4||!q[0]||!Array.isArray(q[1])||q[1].length<2||!Number.isInteger(q[2])||q[2]<0||q[2]>=q[1].length||!q[3]){problems.push("Malformed "+stage+" question "+key+" #"+(n+1));return}
      if(new Set(q[1].map(x=>String(x).trim())).size!==q[1].length)problems.push("Duplicate answer choices: "+key+" "+stage+" #"+(n+1));
@@ -794,7 +794,149 @@ function safeHttpsUrl(value){try{const url=new URL(String(value||''));return url
 function renderSongs(){let q=document.getElementById('songSearch').value.toLowerCase(),f=document.getElementById('songFilter').value,g=document.getElementById('genreFilter').value,songs=state.songs.filter(s=>(String(s.name||'')+' '+String(s.artist||'')).toLowerCase().includes(q)&&(f==='all'||s.status===f)&&(g==='all'||s.genre===g));document.getElementById('songTotal').textContent=state.songs.length;document.getElementById('songReady').textContent=state.songs.filter(s=>s.status==='play'||s.status==='mastered').length;let list=document.getElementById('songList');if(!songs.length){list.innerHTML='<div class="empty"><strong>'+(state.songs.length?'No matching songs':'Your setlist starts here')+'</strong>'+(state.songs.length?'Try changing your search or filters.':'Add songs you know so you can quickly remember what you can play.')+'<br><br><button class="primary" onclick="openSongModal()">＋ Add your first song</button></div>';return}list.innerHTML=songs.map(s=>{const status=['learning','play','mastered'].includes(s.status)?s.status:'learning',label={learning:'Learning',play:'Can play',mastered:'Mastered'}[status],id=String(s.id||''),cover=safeHttpsUrl(s.cover),songUrl=safeHttpsUrl(s.link),spotifyUrl=safeHttpsUrl(s.spotifyUrl);return '<article class="song">'+(cover?'<img src="'+esc(cover)+'" alt="Album cover for '+esc(s.name)+'" referrerpolicy="no-referrer" loading="lazy" decoding="async" width="58" height="58" style="width:58px;height:58px;object-fit:cover;border-radius:10px">':'<div class="song-icon">♫</div>')+'<div><div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><h3>'+esc(s.name)+'</h3><span class="tag '+status+'">'+label+'</span></div><p>'+esc(s.artist)+' · '+esc(s.difficulty)+' · '+esc(s.genre)+'</p>'+(s.album?'<p>Album: '+esc(s.album)+(s.year?' · '+esc(s.year):'')+'</p>':(s.year?'<p>Released: '+esc(s.year)+'</p>':''))+'<p>'+[s.tuning&&'Tuning: '+s.tuning,s.capo&&'Capo: '+s.capo].filter(Boolean).map(esc).join(' · ')+'</p>'+(s.notes?'<p>'+esc(s.notes)+'</p>':'')+((songUrl||spotifyUrl)?'<p>'+(songUrl?'<a style="color:var(--green)" href="'+esc(songUrl)+'" target="_blank" rel="noopener noreferrer nofollow">Find guitar tab ↗</a>':'')+(songUrl&&spotifyUrl?' · ':'')+(spotifyUrl?'<a style="color:var(--green)" href="'+esc(spotifyUrl)+'" target="_blank" rel="noopener noreferrer nofollow">Listen on Spotify ↗</a>':'')+'</p>':'')+'</div><div class="song-actions"><button type="button" title="Edit song" data-song-action="edit" data-song-id="'+esc(id)+'">✎</button><button type="button" title="Delete song" data-song-action="delete" data-song-id="'+esc(id)+'">⌫</button></div></article>'}).join('');list.querySelectorAll('button[data-song-action]').forEach(button=>{button.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const id=button.getAttribute('data-song-id');if(button.getAttribute('data-song-action')==='edit')editSong(id);else if(button.getAttribute('data-song-action')==='delete')deleteSong(id)})})}
 function editSong(id){const song=state.songs.find(item=>String(item.id)===String(id));if(song){openSongModal(song);document.getElementById('songId').value=String(song.id)}}
 async function deleteSong(id){const song=state.songs.find(item=>String(item.id)===String(id));if(!song||!confirm('Delete "'+song.name+'" from My Songs?'))return;const previous=state.songs.slice();state.songs=state.songs.filter(item=>String(item.id)!==String(id));save();renderSongs();if(academyUser&&cloudProgressReady){clearTimeout(cloudSaveTimer);await saveCloudProgress();}}
-document.getElementById('songModal').addEventListener('click',e=>{if(e.target.id==='songModal')closeSongModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSongModal();closeCourse()}});document.getElementById("spotifyStatus").textContent="Public Spotify catalogue search — no Spotify login needed.";validateCourseData();renderModules();renderSongs();updateStats();paintTimer();academyInitPromise=initialiseAcademyAccounts();
+document.getElementById('songModal').addEventListener('click',e=>{if(e.target.id==='songModal')closeSongModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSongModal();closeCourse()}});document.getElementById("spotifyStatus").textContent="Public Spotify catalogue search — no Spotify login needed.";
+/* Version 63: complete the missing fretboard and ear-led improvisation lessons,
+   remove two duplicated prompts, and validate the intended harmony-test length. */
+Object.assign(lessonData,{
+"0-4":{
+learn:[
+"Every fret raises a string by one semitone. The natural notes repeat in the order A, B, C, D, E, F, G, then return to A in the next octave. There is no sharp between B and C or between E and F: those pairs are already one semitone apart.",
+"On the low E string, the natural notes are E at the open string, F at fret 1, G at fret 3, A at fret 5, B at fret 7, C at fret 8, D at fret 10 and E at fret 12. On the A string they are A open, B fret 2, C fret 3, D fret 5, E fret 7, F fret 8 and G fret 10.",
+"Use the fretboard as a sequence of semitones, not as a collection of unrelated shapes. Say the note names while moving up one string, then check the same note on another string. The 12th fret is an octave above the open string, so the note-letter pattern begins again there."
+],
+note:"Natural notes follow A–B–C–D–E–F–G; B–C and E–F are the two natural semitone pairs.",
+play:"On the low E and A strings, play every natural note from the open string to fret 12. Say each name aloud and pause at B–C and E–F to notice the one-fret spacing.",
+practice:[
+["Which two pairs of natural notes are one semitone apart?",["B–C and E–F","A–B and C–D","D–E and F–G","G–A and A–B"],0,"B–C and E–F have no intervening sharp or flat note."],
+["What note is found at fret 8 on the low E string?",["C","B","D","F"],0,"The low E string reaches F at fret 1, G at 3, A at 5, B at 7 and C at 8."],
+["What happens to the note letter sequence after G?",["It returns to A in the next octave","It jumps directly to C","It repeats G","It changes to a new alphabet"],0,"The natural-note sequence cycles back to A."]
+],
+test:[
+["Starting from open A, which fret gives you C on the A string?",["Fret 3","Fret 2","Fret 5","Fret 7"],0,"A to C is three semitones, so C is at fret 3."],
+["Why is there no sharp between E and F?",["They are already one semitone apart","E and F are the same pitch","F is always a flat","The guitar skips that fret"],0,"In the natural-note sequence, E–F is a semitone just like B–C."],
+["Which natural note is at fret 10 on the low E string?",["D","C","B","E"],0,"From low E, fret 10 is D."]
+]
+},
+"0-5":{
+learn:[
+"A sharp raises a natural note by one semitone; a flat lowers a natural note by one semitone. For example, F♯ is one fret above F, while B♭ is one fret below B. On a normally fretted guitar, moving one fret higher always raises the pitch by one semitone.",
+"Most sharp and flat names describe the same sounding pitch in equal temperament. F♯ and G♭ are enharmonic equivalents: they are written differently because their musical spelling depends on the key and harmonic context. The fretboard location is the same, even though the note name changes.",
+"To find any note, start with the open-string name and count semitones one fret at a time, using the natural-note sequence and remembering the B–C and E–F pairs. Do not skip a fret when moving from B to C or E to F; those are still separate notes on separate frets."
+],
+note:"A sharp is one semitone higher and a flat one semitone lower; enharmonic names can share one fret.",
+play:"Find F and F♯ on the low E string, then find B and B♭ on the A string. Say both names and compare the one-fret distance.",
+practice:[
+["What does a sharp do to a note?",["Raises it by one semitone","Lowers it by one semitone","Raises it by one whole tone","Leaves its pitch unchanged"],0,"A sharp raises the written note by one semitone."],
+["Which note sounds the same as F♯ in equal temperament?",["G♭","F","G","A♭"],0,"F♯ and G♭ are enharmonic equivalents."],
+["How far apart are two neighbouring frets?",["One semitone","One whole tone","A perfect fourth","One octave"],0,"Each fret raises the pitch by one semitone."]
+],
+test:[
+["Which note is one fret above C?",["C♯","B","D","B♭"],0,"One fret above C is C♯, also called D♭."],
+["Which pair shares a fret position in standard equal temperament?",["A♯ and B♭","A and B","C and D","E and F♯"],0,"A♯ and B♭ are enharmonic spellings of the same pitch."],
+["You need G on the low E string. Which fret is correct?",["Fret 3","Fret 2","Fret 4","Fret 5"],0,"The low E string rises to F at fret 1, F♯ at 2 and G at 3."]
+]
+},
+"0-6":{
+learn:[
+"An octave shape lets you find the same note name in a higher or lower register. On the guitar, a common octave shape moves two strings higher and two frets higher from a note on the low E or A string. The shape works because of the tuning intervals between those strings.",
+"From the low E string to the D string, for example, a note at fret 3 on the low E has its octave at fret 5 on the D string. From the A string to the G string, the same two-string/two-fret relationship applies. When an octave shape crosses the G-to-B string tuning interval, the shape changes because those strings are tuned a major third apart rather than a fourth.",
+"Octave shapes are useful landmarks, but confirm the note rather than relying on a shape alone. Play the two notes together and listen for the higher note's relationship to the lower one. Then find the same note name in another position to connect the fretboard."
+],
+note:"A common octave shape moves two strings and two frets; adjust the shape when crossing the G–B tuning pair.",
+play:"Play G at fret 3 on the low E string and its octave at fret 5 on the D string. Repeat with A on the A string and its octave on the G string. Listen for the same note name in two registers.",
+practice:[
+["Where is the octave of G at fret 3 on the low E string?",["Fret 5 on the D string","Fret 3 on the D string","Fret 5 on the G string","Fret 7 on the A string"],0,"The common octave shape moves two strings and two frets."],
+["Why does an octave shape need adjustment across the G and B strings?",["Those strings are tuned a major third apart","Those strings are both E","The frets change size","The B string is an octave higher"],0,"The G–B pair is four semitones apart, unlike the usual five-semitone fourths."],
+["What is an octave relationship?",["The same note name at a different pitch height","Two notes one fret apart","Two unrelated notes played together","A chord with three notes"],0,"An octave is a 12-semitone interval between the same note letter in different registers."]
+],
+test:[
+["Which interval spans an octave?",["Twelve semitones","Seven semitones","Five semitones","Four semitones"],0,"An octave spans twelve semitones."],
+["What should you do after using an octave shape to locate a note?",["Check the note name and listen to the pitch relationship","Assume every string pair uses the same shape","Tune the guitar differently","Ignore the starting note"],0,"Shapes are landmarks; checking the note prevents accidental errors."],
+["Which pair of open strings is a major third apart in standard tuning?",["G and B","E and A","A and D","D and G"],0,"G to B is four semitones, a major third."]
+]
+},
+"0-7":{
+learn:[
+"Fretboard knowledge becomes useful when you can find a note for a musical reason, not just recite a pattern. Start with the note names on the low E and A strings: these strings are common reference points for roots in riffs, power chords and barre-chord shapes.",
+"Use octave shapes and familiar landmarks such as the 5th, 7th and 12th frets to locate notes efficiently. The 12th fret repeats the open-string note one octave higher; the 5th-fret notes usually match the next open string, with the familiar G–B tuning exception affecting the B string relationship.",
+"When learning a song, identify the root notes of its chords or riff first. Then find those roots in more than one position. This connects note names to actual music and helps you move a riff, build a chord shape or choose a useful starting note without guessing."
+],
+note:"Learn note names as practical landmarks for riffs, chord roots and moving ideas around the neck.",
+play:"Find A, C, D and E on the low E and A strings. For each note, locate one other position with the same note name and play both versions.",
+practice:[
+["Why are the low E and A strings useful fretboard landmarks?",["Many riffs and chord roots are found there","They contain every note in every key","They never need tuning","They are always the melody"],0,"The low E and A strings are common root-note reference strings."],
+["What note name is repeated at the 12th fret of the low E string?",["E","F","A","B"],0,"The 12th fret is an octave above the open string."],
+["What is a useful first step when learning a riff by ear?",["Find its root notes and likely fretboard locations","Memorise every fret marker colour","Change to an alternate tuning","Play as quickly as possible"],0,"Root notes give you a practical starting point for locating a riff."]
+],
+test:[
+["A song's riff centres on A. Which is a useful way to map it on the neck?",["Find A in more than one position","Only use the open low E","Avoid the A string","Change the key signature"],0,"Knowing multiple A locations lets you move the idea around the neck."],
+["What does the 12th fret provide on each string?",["The open-string note one octave higher","A note one semitone lower","The next string's open note in every case","A new tuning"],0,"Twelve frets equal twelve semitones, or one octave."],
+["Why learn the same note in several positions?",["It helps connect riffs, chords and melodic ideas across the neck","It makes every chord major","It removes the need to listen","It changes the guitar's scale length"],0,"Multiple locations make fretboard knowledge transferable to real music."]
+]
+},
+"18-4":{
+learn:[
+"Transposition means moving music to a different key while preserving the relationships between its notes and chords. If a riff moves from A minor to C minor, every note moves by the same interval; its melodic shape and interval relationships remain recognisable even though the pitches change.",
+"A capo raises the pitch of every open string by the same number of semitones. A capo at fret 2, for example, makes an open E-shape sound as F♯. The fingering shape stays familiar, but the sounding chord is higher. This is useful for matching a singer's range or using open-string voicings in another key.",
+"Alternative tunings change the open-string pitches and therefore change the note locations and chord shapes you know. Drop D lowers the low E string to D; open G and DADGAD use different open-string relationships. Always check the tuning before applying standard-tuning shapes, and retune carefully rather than forcing strings."
+],
+note:"Transposition moves every pitch by the same interval; a capo raises open strings, while alternate tunings change their relationships.",
+play:"Play a simple G–D–Em–C progression, then place a capo at fret 2 and use the same shapes. Identify the sounding chords as A–E–F♯m–D. Remove the capo and compare.",
+practice:[
+["What does transposition preserve?",["The interval relationships between notes","The original absolute pitches","The guitar's tuning machines","The number of strings"],0,"Transposition changes pitch level while preserving musical relationships."],
+["What does a capo at fret 2 do to an open E chord shape?",["It sounds as F♯","It sounds as F","It stays E","It sounds as G"],0,"A capo at fret 2 raises the shape by two semitones: E becomes F♯."],
+["What changes when you tune the low E string down to D?",["The open-string pitch and the fretboard note locations on that string","The guitar's number of frets","Every other string automatically","The musical meaning of an octave"],0,"Drop D changes the low string's open pitch, so note positions on that string shift."]
+],
+test:[
+["A melody is transposed up a whole tone. What happens to each note?",["Each note moves up two semitones","Only the root moves","The rhythm doubles","The intervals reverse"],0,"A whole tone is two semitones, applied consistently to every pitch."],
+["Why might a guitarist use a capo?",["To change the sounding key while keeping familiar chord shapes","To make the strings heavier","To remove the need to tune","To change the time signature"],0,"A capo raises the open strings and lets familiar shapes sound in a higher key."],
+["What should you check before using standard chord shapes in an alternate tuning?",["The new open-string pitches and how the tuning changes the intervals","Only the guitar's colour","The amplifier's brand","The song's release year"],0,"Alternate tunings change the fretboard relationships, so standard shapes may no longer produce the intended chords."]
+]
+},
+"18-5":{
+learn:[
+"An arpeggio plays the notes of a chord one at a time instead of sounding them together. A C major triad arpeggio uses C, E and G; an A minor arpeggio uses A, C and E. The chord quality is still present even though the notes are separated in time.",
+"Arpeggios make chord tones easy to hear and target while improvising. When the backing chord changes, aim for a note belonging to the new chord—especially its root or third—on a strong beat. This makes the melody follow the harmony rather than simply running a scale shape.",
+"You do not need to play every chord tone in order. Use a short fragment, repeat a rhythmic idea, and connect the target notes with notes from a scale you already know. Listen to the bass and chord change so your landing note matches the harmony at that moment."
+],
+note:"An arpeggio outlines a chord one note at a time; chord-tone targets help a melody follow changing harmony.",
+play:"Over C–Am, play C–E–G over the C chord and A–C–E over Am. Then improvise a short phrase that lands on E over C and A over Am.",
+practice:[
+["Which notes form a C major triad arpeggio?",["C, E and G","C, E♭ and G","C, F and G","B, D and F"],0,"C major contains its root C, major third E and perfect fifth G."],
+["What makes an arpeggio different from a block chord?",["Its chord notes are played separately","It uses notes outside the chord only","It must contain seven notes","It changes the tuning"],0,"An arpeggio presents the chord tones one after another."],
+["Why target a chord tone when the backing chord changes?",["It helps the melody reflect the new harmony","It guarantees the same scale fits every chord","It removes the pulse","It makes the chord louder"],0,"A note from the current chord often sounds stable and clearly marks the change."]
+],
+test:[
+["Over an A minor chord, which note is its minor third?",["C","C♯","D","E"],0,"A minor is A–C–E, so C is its minor third."],
+["A progression changes from C to Am. Which note is a chord tone in both triads?",["E","D","F","B♭"],0,"C major is C–E–G and A minor is A–C–E; E belongs to both."],
+["What is a useful way to connect chord tones in a solo?",["Use familiar scale notes as short links between target notes","Play every note in the scale equally","Ignore the chord changes","Change tuning at each bar"],0,"Scale notes can connect chord tones, while the chord tones define strong landing points."]
+]
+},
+"18-6":{
+learn:[
+"A passing tone is a note that connects two more stable notes, usually by step. For example, over a C major harmony, D can connect C to E. The passing tone adds movement, but the surrounding notes and rhythm make its role clear.",
+"A passing tone often falls between chord tones and may land on a weaker part of the beat. If you hold it for a long time or emphasise it strongly, it can sound like a deliberate tension rather than a quick connection. That is not automatically wrong; listen to whether the note resolves in a way that suits the phrase.",
+"Connect chord tones with small melodic movements instead of filling every gap. Sing the destination first, find it on the guitar, then add one nearby scale note as a link. This keeps the line connected to the harmony and helps your ear judge whether the passing note works."
+],
+note:"Passing tones connect stable notes; their direction, duration and resolution shape how much tension they create.",
+play:"Over a C chord, play C–D–E and then E–D–C. Make C and E longer and let D pass between them briefly. Repeat over a slow backing track and listen to the difference when D is accented.",
+practice:[
+["What is a passing tone commonly used for?",["Connecting two more stable notes","Replacing the tonic permanently","Changing the guitar tuning","Marking every bar line"],0,"A passing tone links notes, often by step."],
+["In C–D–E over a C chord, which note acts as the passing tone?",["D","C","E","G"],0,"D connects the chord tones C and E by step."],
+["Where does a passing tone often occur rhythmically?",["On a weaker part of the beat","Only on the first beat of every bar","Only during silence","Only at the end of a song"],0,"Passing tones commonly occupy weaker rhythmic positions between more stable notes."]
+],
+test:[
+["Why might a passing tone sound tense?",["It is not a chord tone and is heard in relation to the surrounding harmony","It is always out of tune","It changes the tempo","It must be louder than every other note"],0,"A non-chord tone can create motion or tension before resolving."],
+["Which phrase best demonstrates a stepwise passing tone over C major?",["C–D–E","C–F♯–B♭","G–C♯–A","E–B♭–F♯"],0,"D connects C to E by step, with C and E as chord tones."],
+["What is the best way to decide whether a passing tone works?",["Listen to how it connects and resolves into the surrounding notes","Assume every scale note is equally stable","Choose the note with the highest fret number","Ignore the backing chord"],0,"The sound and resolution in context determine whether the passing note supports the phrase."]
+]
+}
+});
+/* Two repeated prompts were testing the same definition; make each question assess a distinct application. */
+if(lessonData["13-4"]?.practice?.[0])lessonData["13-4"].practice[0][0]="Which detail helps a motif remain recognisable when it is developed?";
+if(lessonData["22-3"]?.practice?.[1])lessonData["22-3"].practice[1][0]="Which action creates an accent on beat 1?";
+
+validateCourseData();renderModules();renderSongs();updateStats();paintTimer();academyInitPromise=initialiseAcademyAccounts();
 
 function retakePlacement(){const modal=document.getElementById('placementModal');if(modal)modal.classList.add('open')}
 async function chooseLearningStart(moduleIndex,fromBeginning=false){if(!modules[moduleIndex])moduleIndex=19;if(academyUser){try{const {data,error}=await academySupabase.rpc("set_academy_learning_start",{p_module_id:moduleIndex});if(error)throw error;applyTrustedProgressFields(data)}catch(error){alert("Could not save your learning starting point: "+(error.message||"Please try again."));return}}state.learningStartModule=moduleIndex;state.onboardingComplete=true;save();const modal=document.getElementById("placementModal");if(modal)modal.classList.remove("open");renderModules();openModule(moduleIndex)}
