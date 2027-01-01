@@ -25,7 +25,7 @@ const migrations = {
   verifiedRewards: readFileSync(new URL("../supabase/migrations/20261231155038_verify_ear_training_and_focus_rewards_server_side.sql", import.meta.url), "utf8"),
   privateSessionPolicies: readFileSync(new URL("../supabase/migrations/20261231155349_explicitly_deny_client_access_to_private_session_tables.sql", import.meta.url), "utf8"),
   focusExpiry: readFileSync(new URL("../supabase/migrations/20261231155533_expire_focus_sessions_before_late_completion.sql", import.meta.url), "utf8"),
-  performance: readFileSync(new URL("../supabase/migrations/20270101131000_optimise_private_foreign_key_indexes_and_mfa_rls.sql", import.meta.url), "utf8"),
+  performance: readFileSync(new URL("../supabase/migrations/20270101131127_optimise_private_foreign_key_indexes_and_mfa_rls.sql", import.meta.url), "utf8"),
 };
 
 test("all inline JavaScript parses", () => {
