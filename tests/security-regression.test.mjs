@@ -329,12 +329,13 @@ test("visible deployment version is incremented", () => {
 
 
 test("song library saves reliably and preserves IDs for edit and delete actions", () => {
-  assert.match(html, /id="saveSongButton" type="submit">Save song/);
-  assert.match(html, /songForm').addEventListener\('submit',async e=>/);
-  assert.match(html, /if\(!form\.reportValidity\(\)\|\|button\.disabled\)return/);
-  assert.match(html, /const index=state\.songs\.findIndex\(item=>String\(item\.id\)===String\(id\)\)/);
-  assert.match(html, /id=\x27\x27\),cover=safeHttpsUrl\(s\.cover\)/);
-  assert.match(html, /async function deleteSong\(id\)/);
-  assert.match(html, /clearTimeout\(cloudSaveTimer\);await saveCloudProgress\(\)/);
-  assert.match(html, /Version 54/);
+  assert.ok(html.includes('id="saveSongButton" type="submit">Save song'));
+  assert.ok(html.includes("songForm').addEventListener('submit',async e=>"));
+  assert.ok(html.includes("if(!form.reportValidity()||button.disabled)return"));
+  assert.ok(html.includes("const index=state.songs.findIndex(item=>String(item.id)===String(id))"));
+  assert.ok(html.includes("id=String(s.id||''),cover=safeHttpsUrl(s.cover)"));
+  assert.ok(html.includes("function editSong(id){let s=state.songs.find(x=>String(x.id)===String(id))"));
+  assert.ok(html.includes("async function deleteSong(id)"));
+  assert.ok(html.includes("clearTimeout(cloudSaveTimer);await saveCloudProgress()"));
+  assert.ok(html.includes("Version 54"));
 });
