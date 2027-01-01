@@ -328,8 +328,8 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version marker is present and numeric", () => {
-  assert.match(html, /Testing build · Version \\d+/);
-  assert.equal((html.match(/Testing build · Version \\d+/g)||[]).length, 1);
+  assert.match(html, /Testing build · Version \d+/);
+  assert.equal((html.match(/Testing build · Version \d+/g)||[]).length, 1);
 });
 
 
