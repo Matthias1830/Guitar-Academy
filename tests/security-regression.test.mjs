@@ -326,3 +326,15 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 test("visible deployment version is incremented", () => {
   assert.match(html, /Testing build · Version 53/);
 });
+
+
+test("song library saves reliably and preserves IDs for edit and delete actions", () => {
+  assert.match(html, /id="saveSongButton" type="submit">Save song/);
+  assert.match(html, /songForm').addEventListener\('submit',async e=>/);
+  assert.match(html, /if\(!form\.reportValidity\(\)\|\|button\.disabled\)return/);
+  assert.match(html, /const index=state\.songs\.findIndex\(item=>String\(item\.id\)===String\(id\)\)/);
+  assert.match(html, /id=\x27\x27\),cover=safeHttpsUrl\(s\.cover\)/);
+  assert.match(html, /async function deleteSong\(id\)/);
+  assert.match(html, /clearTimeout\(cloudSaveTimer\);await saveCloudProgress\(\)/);
+  assert.match(html, /Version 54/);
+});
