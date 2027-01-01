@@ -78,13 +78,16 @@ test("Spotify artwork URLs are HTTPS-validated before HTML insertion", () => {
   assert.match(html, /esc\(art\)/);
 });
 
-test("song rendering escapes fields, allowlists status and delegates actions", () => {
+test("song rendering escapes fields, allowlists status and binds safe per-button actions", () => {
   assert.match(html, /\['learning','play','mastered'\]\.includes\(s\.status\)/);
   assert.match(html, /cover=safeHttpsUrl\(s\.cover\)/);
   assert.match(html, /songUrl=safeHttpsUrl\(s\.link\)/);
   assert.match(html, /spotifyUrl=safeHttpsUrl\(s\.spotifyUrl\)/);
   assert.match(html, /data-song-id=/);
   assert.match(html, /data-song-action/);
+  assert.match(html, /querySelectorAll\('button\[data-song-action\]'\)/);
+  assert.match(html, /button\.addEventListener\('click'/);
+  assert.match(html, /type="button" data-song-action=/);
   assert.doesNotMatch(html, /onclick="(?:editSong|deleteSong)\(/);
   assert.match(html, /esc\(s\.name\)/);
   assert.match(html, /esc\(s\.notes\)/);
@@ -324,18 +327,19 @@ test("frontend contains no Supabase service-role or secret API key", () => {
 });
 
 test("visible deployment version is incremented", () => {
-  assert.match(html, /Testing build · Version 55/);
+  assert.match(html, /Testing build · Version 58/);
 });
 
 
 test("song library saves reliably and preserves IDs for edit and delete actions", () => {
   assert.ok(html.includes('id="saveSongButton" type="submit">Save song'));
-  assert.ok(html.includes("songForm').addEventListener('submit',async e=>"));
+  assert.ok(html.includes('onsubmit="return saveSongForm(event)"'));
+  assert.ok(html.includes("async function saveSongForm(e)"));
   assert.ok(html.includes("if(!form.reportValidity()||button.disabled)return"));
   assert.ok(html.includes("const index=state.songs.findIndex(item=>String(item.id)===String(id))"));
   assert.ok(html.includes("id=String(s.id||''),cover=safeHttpsUrl(s.cover)"));
   assert.ok(html.includes("function editSong(id){const song=state.songs.find(item=>String(item.id)===String(id))"));
   assert.ok(html.includes("async function deleteSong(id)"));
-  assert.ok(html.includes("clearTimeout(cloudSaveTimer);await saveCloudProgress()"));
-  assert.ok(html.includes("Version 55"));
+  assert.ok(html.includes("clearTimeout(cloudSaveTimer);await saveCloudProgress(true)"));
+  assert.ok(html.includes("Version 58"));
 });
