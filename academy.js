@@ -994,8 +994,8 @@ test:[
 }
 });
 /* Two repeated prompts were testing the same definition; make each question assess a distinct application. */
-if(lessonData["13-4"]?.practice?.[0])lessonData["13-4"].practice[0][0]="Which detail helps a motif remain recognisable when it is developed?";
-if(lessonData["22-3"]?.practice?.[1])lessonData["22-3"].practice[1][0]="Which action creates an accent on beat 1?";
+if(lessonData["13-4"]?.practice?.[0])lessonData["13-4"].practice[0][0]="A short motif returns with one note changed. Which feature helps the listener recognise it?";
+if(lessonData["22-3"]?.practice?.[1])lessonData["22-3"].practice[1][0]="In a repeated strumming bar, how can you make beat 1 stand out without changing the tempo?";
 
 
 /* Version 64: restore the intended harmony-test nesting and complete both five-lesson modules. */
@@ -1046,7 +1046,7 @@ modules[18].lessons[4]="Transpose a melody by ear and use a capo";
 lessonOutcomes[17].push("Hear and use chord extensions over a backing track.");
 lessonOutcomes[18].push("Transpose a melody while preserving its intervals.","Use arpeggios to target chord tones.","Connect chord tones with passing tones.");
 /* Keep the transposition lesson's question distinct from the earlier chord-transposition lesson. */
-lessonData["18-4"].practice[0][0]="When transposing a melody, what must remain consistent for its shape to stay recognisable?";
+lessonData["18-4"].practice[0][0]="When moving a melody into a new key, which musical relationship should remain unchanged?";
 
 validateCourseData();renderModules();updateStats();paintTimer();academyInitPromise=initialiseAcademyAccounts();
 
